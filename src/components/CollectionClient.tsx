@@ -480,6 +480,7 @@ export function CollectionClient({
   );
 
   const staticScopedPool = useMemo(() => {
+    if (process.env.NEXT_PUBLIC_GITHUB_PAGES !== "true") return [] as FilterableProduct[];
     if (!normalizedBrand) return STATIC_POOL;
     return STATIC_POOL.filter(
       (p) => p.brand.toLowerCase() === normalizedBrand.toLowerCase()
@@ -1469,11 +1470,7 @@ export function CollectionClient({
                     isCompared={isCompared(product.slug)}
                     onToggleWishlist={toggleWishlist}
                     onToggleCompare={toggleCompare}
-                    onQuickView={(fallback) =>
-                      fallback
-                        ? setQuickViewProduct(fallback)
-                        : router.push(`/products/${product.slug}`)
-                    }
+                    onQuickView={(prod) => setQuickViewProduct(prod)}
                   />
                 ))}
               </div>

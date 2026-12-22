@@ -4,6 +4,7 @@ import type { NextRequest, NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import type { CartKitContextJson, CartStringingConfigJson } from "@/db/schema";
 import { computeAvailableOnline } from "./inventory-math";
+import { isDevPreviewBuyableEnabled } from "./catalog-preview";
 import {
   CheckoutServiceError,
   priceCheckoutItems,
@@ -329,7 +330,8 @@ async function resolveTargetVariantForCart(item: CartItemInputDto) {
   if (!variant || !product) {
     throw new CheckoutServiceError(404, "ITEM_NOT_FOUND", "Product or variant not found.");
   }
-  if (product.status !== "published") {
+  const allowDraftSandbox = isDevPreviewBuyableEnabled();
+  if (product.status !== "published" && !(allowDraftSandbox && product.status === "draft")) {
     throw new CheckoutServiceError(
       409,
       "PRODUCT_UNPUBLISHED",
@@ -531,7 +533,10 @@ export async function addItemToCart(
   }
 
   const { product, variant } = await resolveTargetVariantForCart(input);
-  const availableOnline = computeAvailableOnline(variant);
+  const availableOnline =
+    product.status === "draft" && isDevPreviewBuyableEnabled()
+      ? Math.max(0, variant.physicalStock - variant.reservedStock)
+      : computeAvailableOnline(variant);
   if (availableOnline <= 0) {
     throw new CheckoutServiceError(
       409,
@@ -660,7 +665,13 @@ export async function updateCartItemQuantity(
           .limit(1)
       : [];
 
-    if (!variant || !product || product.status !== "published" || variant.isArchived) {
+    const allowDraftSandbox = isDevPreviewBuyableEnabled();
+    if (
+      !variant ||
+      !product ||
+      (product.status !== "published" && !(allowDraftSandbox && product.status === "draft")) ||
+      variant.isArchived
+    ) {
       throw new CheckoutServiceError(
         409,
         "ITEM_UNAVAILABLE",
@@ -668,7 +679,10 @@ export async function updateCartItemQuantity(
       );
     }
 
-    const availableOnline = computeAvailableOnline(variant);
+    const availableOnline =
+      product.status === "draft" && allowDraftSandbox
+        ? Math.max(0, variant.physicalStock - variant.reservedStock)
+        : computeAvailableOnline(variant);
     const otherQty = rows
       .filter((r) => r.variantId === target.variantId && r.id !== target.id)
       .reduce((s, r) => s + r.quantity, 0);

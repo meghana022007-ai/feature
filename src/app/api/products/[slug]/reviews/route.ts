@@ -1,10 +1,11 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { ensureDbReady } from "@/db/bootstrap";
 import { requireCustomerUser } from "@/lib/customerAuth";
 import { assertSameOrigin } from "@/lib/server/admin-gateway";
+import { isCatalogPreviewEnabledForRequest } from "@/lib/server/catalog-preview";
 import { revalidateStorefrontCatalogue } from "@/lib/server/storefront-revalidate";
 import {
   getProductReviewsPayload,
@@ -44,12 +45,37 @@ async function resolvePublishedProductBySlug(slug: string) {
   return product ?? null;
 }
 
+async function resolveReadableProductBySlug(
+  slug: string,
+  allowPreview: boolean
+) {
+  await ensureDbReady();
+  const db = getDb();
+  const [product] = await db
+    .select({ id: schema.products.id, slug: schema.products.slug })
+    .from(schema.products)
+    .where(
+      allowPreview
+        ? and(
+            eq(schema.products.slug, slug),
+            inArray(schema.products.status, ["published", "draft"])
+          )
+        : and(
+            eq(schema.products.slug, slug),
+            eq(schema.products.status, "published")
+          )
+    )
+    .limit(1);
+  return product ?? null;
+}
+
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const product = await resolvePublishedProductBySlug(slug);
+  const allowPreview = await isCatalogPreviewEnabledForRequest(request);
+  const product = await resolveReadableProductBySlug(slug, allowPreview);
   if (!product) {
     return NextResponse.json({ error: "Product not found" }, { status: 404 });
   }

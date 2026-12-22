@@ -6,7 +6,7 @@ import { ArrowRight, Check, Info } from "lucide-react";
 import { PRODUCTS, Product, formatINR } from "@/data/products";
 import { TransitionLink } from "@/components/TransitionLink";
 import { AccessoryArtwork } from "@/components/AccessoryArtwork";
-import type { StringingOptionProduct } from "@/app/api/stringing/options/route";
+import type { CatalogStringOption as StringingOptionProduct } from "@/lib/server/stringing";
 
 const PRODUCTS_BY_SLUG = new Map(PRODUCTS.map((p) => [p.slug, p]));
 

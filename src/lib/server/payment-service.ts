@@ -99,9 +99,15 @@ class LocalSandboxPaymentProvider implements PaymentProvider {
         failureReason: "Sandbox refund execution is strictly forbidden in production.",
       };
     }
+    if (!Number.isInteger(input.amountPaise) || input.amountPaise <= 0) {
+      return {
+        ok: false,
+        failureReason: "Refund amount must be a positive integer in paise.",
+      };
+    }
     return {
       ok: true,
-      providerRefundRef: `sbx_rfnd_${input.idempotencyKey.slice(0, 8)}_${randomBytes(4).toString("hex").toUpperCase()}`,
+      providerRefundRef: `sbx_rfnd_${randomBytes(6).toString("hex").toUpperCase()}`,
     };
   }
 }

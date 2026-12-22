@@ -61,7 +61,12 @@ export function ProductGallery({
     GALLERY_HEIGHT_BY_CATEGORY[product.category] ??
     GALLERY_HEIGHT_BY_CATEGORY.accessories;
 
-  const altText = `${product.brand} ${product.name} (${selectedColour}) — ${[
+  const displayProductName = product.name
+    .toLowerCase()
+    .startsWith(product.brand.toLowerCase())
+    ? product.name
+    : `${product.brand} ${product.name}`;
+  const altText = `${displayProductName} (${selectedColour}) — ${[
     product.specs.weight,
     product.specs.balance,
   ]
@@ -164,7 +169,9 @@ export function ProductGallery({
         onMouseLeave={() => setZoomActive(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative rounded-2xl border border-[#111C28]/[0.09] bg-[#F2F4F7] overflow-hidden"
+        className={`relative rounded-2xl border border-[#111C28]/[0.09] ${
+          activeImage ? "bg-white" : "bg-[#F5F6F8]"
+        } overflow-hidden`}
       >
         {/* Top-Right Single Wishlist Action */}
         <button
@@ -224,6 +231,7 @@ export function ProductGallery({
                 alt={altText}
                 fill
                 priority
+                unoptimized={/^https?:\/\//i.test(activeImage)}
                 sizes="(max-width: 767px) 92vw, (max-width: 1279px) 52vw, 720px"
                 quality={88}
                 draggable={false}
@@ -336,7 +344,7 @@ export function ProductGallery({
                   onSelectIndex(idx);
                   setZoomActive(false);
                 }}
-                className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl border p-2 bg-[#F2F4F7] shrink-0 overflow-hidden transition-all cursor-pointer ${
+                className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl border p-2 bg-white shrink-0 overflow-hidden transition-all cursor-pointer ${
                   selected
                     ? "border-[#162332] ring-1 ring-[#162332]"
                     : "border-[#111C28]/12 opacity-75 hover:opacity-100 hover:border-[#111C28]/40"
@@ -346,6 +354,7 @@ export function ProductGallery({
                   src={imgSrc}
                   alt={`${product.brand} ${product.name} (${selectedColour}) angle ${idx + 1}`}
                   fill
+                  unoptimized={/^https?:\/\//i.test(imgSrc)}
                   sizes="80px"
                   quality={80}
                   loading="lazy"
@@ -386,6 +395,7 @@ export function ProductGallery({
                 src={activeImage}
                 alt={altText}
                 fill
+                unoptimized={/^https?:\/\//i.test(activeImage)}
                 sizes="(max-width: 1024px) 92vw, 900px"
                 quality={88}
                 className="object-contain object-center"

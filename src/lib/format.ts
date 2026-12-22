@@ -1,6 +1,54 @@
 import { format } from "date-fns";
 
 /**
+ * Exact decimal-string conversion from INR rupees to integer paise without
+ * IEEE-754 floating-point drift (e.g., "4961.25" -> 496125, "19.99" -> 1999).
+ */
+export function rupeesToPaise(raw: string | number): number {
+  const str = typeof raw === "number" ? raw.toString() : raw.trim();
+  const normalized = str.replace(/,/g, "");
+  if (!/^-?\d+(\.\d+)?$/.test(normalized)) {
+    throw new Error(`Invalid monetary amount: "${raw}"`);
+  }
+  const negative = normalized.startsWith("-");
+  const unsigned = negative ? normalized.slice(1) : normalized;
+  const [wholePart, fracPart = ""] = unsigned.split(".");
+  if (fracPart.length > 2 && /[1-9]/.test(fracPart.slice(2))) {
+    throw new Error(
+      `Monetary amount "${raw}" exceeds 2 decimal places (paise precision).`
+    );
+  }
+  const paiseDigits = (fracPart + "00").slice(0, 2);
+  const absPaise = Number(wholePart) * 100 + Number(paiseDigits);
+  if (!Number.isSafeInteger(absPaise)) {
+    throw new Error(`Monetary amount "${raw}" is out of safe integer range.`);
+  }
+  return negative ? -absPaise : absPaise;
+}
+
+/**
+ * Exact paise to rupees numeric conversion (preserves fractional rupees).
+ */
+export function paiseToRupees(paise: number): number {
+  return paise / 100;
+}
+
+/**
+ * Formats integer paise in Indian rupee format preserving exact fractional paise
+ * when non-zero and omitting trailing .00 for whole rupee values:
+ * 496125 -> ₹4,961.25 | 496100 -> ₹4,961
+ */
+export function formatInrSmart(paise: number): string {
+  const hasFraction = paise % 100 !== 0;
+  const rupees = paise / 100;
+  const formatted = rupees.toLocaleString("en-IN", {
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: hasFraction ? 2 : 0,
+  });
+  return `₹${formatted}`;
+}
+
+/**
  * Formats integer paise in Indian rupee format: ₹1,23,456.00
  */
 export function formatInr(paise: number): string {

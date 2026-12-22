@@ -218,27 +218,6 @@ ALTER TABLE stock_movements ADD COLUMN IF NOT EXISTS field_affected text NOT NUL
 CREATE INDEX IF NOT EXISTS stock_movements_variant_idx
   ON stock_movements(variant_id, created_at);
 
-CREATE TABLE IF NOT EXISTS stock_reservations (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  reference_key text NOT NULL,
-  order_id uuid REFERENCES orders(id) ON DELETE CASCADE,
-  variant_id uuid NOT NULL REFERENCES product_variants(id) ON DELETE CASCADE,
-  quantity integer NOT NULL,
-  status reservation_status NOT NULL DEFAULT 'active',
-  expires_at timestamptz NOT NULL,
-  released_at timestamptz,
-  committed_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE UNIQUE INDEX IF NOT EXISTS stock_reservations_ref_variant_uidx
-  ON stock_reservations(reference_key, variant_id);
-CREATE INDEX IF NOT EXISTS stock_reservations_status_expires_idx
-  ON stock_reservations(status, expires_at);
-CREATE INDEX IF NOT EXISTS stock_reservations_variant_idx
-  ON stock_reservations(variant_id);
-
 CREATE TABLE IF NOT EXISTS orders (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   order_number text NOT NULL UNIQUE,
@@ -269,6 +248,27 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS stock_reservations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  reference_key text NOT NULL,
+  order_id uuid REFERENCES orders(id) ON DELETE CASCADE,
+  variant_id uuid NOT NULL REFERENCES product_variants(id) ON DELETE CASCADE,
+  quantity integer NOT NULL,
+  status reservation_status NOT NULL DEFAULT 'active',
+  expires_at timestamptz NOT NULL,
+  released_at timestamptz,
+  committed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS stock_reservations_ref_variant_uidx
+  ON stock_reservations(reference_key, variant_id);
+CREATE INDEX IF NOT EXISTS stock_reservations_status_expires_idx
+  ON stock_reservations(status, expires_at);
+CREATE INDEX IF NOT EXISTS stock_reservations_variant_idx
+  ON stock_reservations(variant_id);
 
 CREATE TABLE IF NOT EXISTS order_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1385,7 +1385,9 @@ async function seedDatabaseIfEmpty() {
     }
   }
 
-  // 3. Idempotent seed for products and variants from storefront catalog
+  // 3. Idempotent seed for demo products and variants from storefront catalog
+  // Never seed demo products in production, or when SKIP_DEMO_SEED=true.
+  if (!isProd && process.env.SKIP_DEMO_SEED !== "true") {
   const existingProducts = await db
     .select({
       slug: schema.products.slug,
@@ -1508,9 +1510,10 @@ async function seedDatabaseIfEmpty() {
       }
     }
   }
+  }
 
   // 4. Seed realistic sample orders in non-production only if orders table is empty
-  if (!isProd) {
+  if (!isProd && process.env.SKIP_DEMO_SEED !== "true") {
     const [{ value: ordersCount }] = await db
       .select({ value: count() })
       .from(schema.orders);
@@ -1859,33 +1862,14 @@ async function syncVerifiedRacketSpecs() {
   }
 }
 
-export function getBootstrapSql(): string {
-  return BOOTSTRAP_SQL;
-}
-
-export async function runSeedIfEmpty(): Promise<void> {
-  await seedDatabaseIfEmpty();
-  await syncVerifiedRacketSpecs();
-}
-
 export async function ensureDbReady(): Promise<void> {
   const state = getDbState();
   if (!state.readyPromise) {
     state.readyPromise = (async () => {
-      const isProd =
-        (process.env.NODE_ENV || "development").trim().toLowerCase() === "production";
-      const skipAutoDdl = process.env.SKIP_AUTO_DDL?.trim() === "1";
-
-      // Never run automatic DDL or seeding inside production PostgreSQL request paths.
-      if (state.driver === "postgres" && (isProd || skipAutoDdl)) {
-        await state.execSql("SELECT 1");
-        return;
-      }
-
       try {
         await state.execSql(BOOTSTRAP_SQL);
       } catch (err) {
-        // Recover automatically only for an interrupted local PGlite WAL on startup.
+        // Recover automatically when an interrupted local PGlite WAL blocks startup
         if (state.driver === "pglite") {
           console.warn(
             "[db] PGlite startup failed, reinitializing fresh local store:",

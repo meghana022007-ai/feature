@@ -138,7 +138,7 @@ function getProductArtworkModel(fp: FilterableProduct): Product {
       fp.category === "apparel"
         ? fp.category
         : "accessories",
-    price: Math.round(fp.pricePaise / 100),
+    price: (fp.pricePaise / 100),
     front: fp.images[0] ?? "",
     back: fp.images[1] ?? fp.images[0] ?? "",
     gallery: fp.images,
@@ -185,7 +185,9 @@ export function CourtKitBuilderClient() {
       ? requestedModeParam
       : null;
 
-  const [pool, setPool] = useState<FilterableProduct[]>(STATIC_ALL);
+  const [pool, setPool] = useState<FilterableProduct[]>(
+    process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? STATIC_ALL : []
+  );
   const [liveSynced, setLiveSynced] = useState(false);
   const [catalogLoadError, setCatalogLoadError] = useState<string | null>(null);
 
@@ -198,10 +200,12 @@ export function CourtKitBuilderClient() {
     () => new Set(["racquets"])
   );
   const [kitItems, setKitItems] = useState<KitBuilderItem[]>(() =>
-    requestedMode ? buildStarterKit(STATIC_ALL, requestedMode).items : []
+    process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" && requestedMode
+      ? buildStarterKit(STATIC_ALL, requestedMode).items
+      : []
   );
   const [kitInitialized, setKitInitialized] = useState(() =>
-    Boolean(requestedMode)
+    process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? Boolean(requestedMode) : false
   );
 
   const [prefs, setPrefs] = useState<KitPlayerPreferences>({
@@ -834,8 +838,8 @@ export function CourtKitBuilderClient() {
       ) {
         priceChangedMessages.push(
           `${prod.name} price updated from ${formatINR(
-            Math.round(item.unitPricePaise / 100)
-          )} to ${formatINR(Math.round(liveUnitPaise / 100))}.`
+            (item.unitPricePaise / 100)
+          )} to ${formatINR((liveUnitPaise / 100))}.`
         );
       }
     }
@@ -865,18 +869,18 @@ export function CourtKitBuilderClient() {
     }
 
     const originalInr = effectiveQuote
-      ? Math.round(effectiveQuote.originalTotalPaise / 100)
-      : Math.round(sellingPaise / 100);
+      ? (effectiveQuote.originalTotalPaise / 100)
+      : (sellingPaise / 100);
     const productSavingsInr = Math.max(
       0,
       Math.round((compareAtTotalPaise - sellingPaise) / 100)
     );
     const couponDiscountInr = effectiveQuote
-      ? Math.round(effectiveQuote.discountPaise / 100)
+      ? (effectiveQuote.discountPaise / 100)
       : 0;
     const totalInr = effectiveQuote
-      ? Math.round(effectiveQuote.finalTotalPaise / 100)
-      : Math.round(sellingPaise / 100);
+      ? (effectiveQuote.finalTotalPaise / 100)
+      : (sellingPaise / 100);
 
     return {
       originalInr,
@@ -976,7 +980,7 @@ export function CourtKitBuilderClient() {
           continue;
         }
 
-        const unitInr = Math.round(serverLine.unitPricePaise / 100);
+        const unitInr = (serverLine.unitPricePaise / 100);
         validPayloads.push({
           slug: item.slug,
           variantId: matchedVar.id,
@@ -1441,7 +1445,7 @@ export function CourtKitBuilderClient() {
               {landingShowcase.map((item) => {
                 const fallback = getProductBySlug(item.slug);
                 const imgSrc = getCardImageSrc(item, fallback);
-                const priceInr = Math.round(item.pricePaise / 100);
+                const priceInr = (item.pricePaise / 100);
                 const categoryTitle =
                   item.category === "racquets"
                     ? "Racket"
@@ -1464,6 +1468,7 @@ export function CourtKitBuilderClient() {
                       {imgSrc ? (
                         <Image
                           src={imgSrc}
+                          unoptimized={/^https?:\/\//i.test(imgSrc)}
                           alt={`${item.brand} ${item.name}`}
                           fill
                           sizes="(max-width: 1024px) 42vw, 240px"
@@ -1879,9 +1884,9 @@ export function CourtKitBuilderClient() {
                                     ? getCardImageSrc(prod, staticP)
                                     : staticP?.front ?? "";
                                   const unitInr = matchedVar
-                                    ? Math.round(matchedVar.pricePaise / 100)
+                                    ? (matchedVar.pricePaise / 100)
                                     : prod
-                                    ? Math.round(prod.pricePaise / 100)
+                                    ? (prod.pricePaise / 100)
                                     : staticP?.price ?? 0;
                                   const hasIssue =
                                     validationDetails.unavailableSlugs.has(
@@ -1907,6 +1912,7 @@ export function CourtKitBuilderClient() {
                                         {imgSrc ? (
                                           <Image
                                             src={imgSrc}
+                                            unoptimized={/^https?:\/\//i.test(imgSrc)}
                                             alt={prod?.name ?? item.slug}
                                             fill
                                             sizes="64px"
@@ -2297,7 +2303,7 @@ export function CourtKitBuilderClient() {
                           fp.compareAtPricePaise &&
                           fp.compareAtPricePaise >
                             (activeVariant?.pricePaise ?? fp.pricePaise)
-                            ? Math.round(fp.compareAtPricePaise / 100)
+                            ? (fp.compareAtPricePaise / 100)
                             : null;
                         const discountPct = compareInr
                           ? Math.round(
@@ -2409,6 +2415,7 @@ export function CourtKitBuilderClient() {
                                   {imgSrc ? (
                                     <Image
                                       src={imgSrc}
+                                      unoptimized={/^https?:\/\//i.test(imgSrc)}
                                       alt={`${fp.brand} ${fp.name}`}
                                       fill
                                       sizes="(max-width: 768px) 84vw, (max-width: 1280px) 40vw, 280px"
@@ -2824,9 +2831,9 @@ export function CourtKitBuilderClient() {
                       ? getCardImageSrc(prod, staticP)
                       : staticP?.front ?? "";
                     const unitPriceInr = matchedVar
-                      ? Math.round(matchedVar.pricePaise / 100)
+                      ? (matchedVar.pricePaise / 100)
                       : prod
-                      ? Math.round(prod.pricePaise / 100)
+                      ? (prod.pricePaise / 100)
                       : staticP?.price ?? 0;
 
                     return (
@@ -2838,6 +2845,7 @@ export function CourtKitBuilderClient() {
                           {imgSrc ? (
                             <Image
                               src={imgSrc}
+                              unoptimized={/^https?:\/\//i.test(imgSrc)}
                               alt={prod?.name ?? item.slug}
                               fill
                               sizes="48px"
@@ -3021,7 +3029,7 @@ export function CourtKitBuilderClient() {
                       {effectiveQuote
                         ? effectiveQuote.shippingPaise === 0
                           ? "FREE"
-                          : formatINR(Math.round(effectiveQuote.shippingPaise / 100))
+                          : formatINR((effectiveQuote.shippingPaise / 100))
                         : "Calculated at checkout"}
                     </span>
                   </div>

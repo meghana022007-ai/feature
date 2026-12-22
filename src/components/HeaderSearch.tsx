@@ -13,8 +13,7 @@ import {
   Tag,
   X,
 } from "lucide-react";
-import { AccessoryArtwork } from "@/components/AccessoryArtwork";
-import { PRODUCTS, formatINR } from "@/data/products";
+import { formatINR } from "@/data/products";
 import type { FilterableProduct } from "@/lib/collectionFilter";
 import {
   SEARCH_CATEGORIES,
@@ -52,7 +51,7 @@ type DropdownEntry =
   | { kind: "product"; id: string; product: FilterableProduct }
   | { kind: "view-all"; id: string; query: string };
 
-const PRODUCTS_BY_SLUG = new Map(PRODUCTS.map((p) => [p.slug, p]));
+
 const MAX_PRODUCT_SUGGESTIONS = 5;
 const DEBOUNCE_MS = 200;
 
@@ -939,9 +938,6 @@ export function HeaderSearch({
                           const entryIdx = optionCursor++;
                           const isActive = highlightedIndex === entryIdx;
                           const optionId = `${listboxId}-prod-${product.id}`;
-                          const staticProduct = PRODUCTS_BY_SLUG.get(
-                            product.slug
-                          );
                           const priceInr = Math.round(product.pricePaise / 100);
                           const compareInr =
                             product.compareAtPricePaise &&
@@ -981,15 +977,15 @@ export function HeaderSearch({
                                     : "bg-[#F2F4F7] text-[#111C28]"
                                 }`}
                               >
-                                {staticProduct ? (
-                                  <AccessoryArtwork
-                                    product={staticProduct}
-                                    className="max-h-full max-w-full w-auto h-auto"
-                                  />
-                                ) : product.images[0] ? (
+                                {product.images[0] ? (
                                   <Image
                                     src={product.images[0]}
-                                    alt={`${product.brand} ${product.name}`}
+                                    unoptimized={/^https?:\/\//i.test(product.images[0])}
+                                    alt={
+                                      product.name.toLowerCase().startsWith(product.brand.toLowerCase())
+                                        ? product.name
+                                        : `${product.brand} ${product.name}`
+                                    }
                                     width={56}
                                     height={56}
                                     sizes="56px"

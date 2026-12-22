@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { PRODUCTS, type Product } from "@/data/products";
 import { useMotionContext } from "@/providers/MotionProvider";
 import { CollectionProductCard } from "@/components/CollectionProductCard";
@@ -23,7 +22,6 @@ export function BrandFeaturedGrid({
   initialSlugs,
   totalBrandCount,
 }: BrandFeaturedGridProps) {
-  const router = useRouter();
   const { wishlistSlugs, toggleWishlist, isCompared, toggleCompare } =
     useMotionContext();
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
@@ -104,11 +102,7 @@ export function BrandFeaturedGrid({
             isCompared={isCompared(product.slug)}
             onToggleWishlist={toggleWishlist}
             onToggleCompare={toggleCompare}
-            onQuickView={(fallback) =>
-              fallback
-                ? setQuickViewProduct(fallback)
-                : router.push(`/products/${product.slug}`)
-            }
+            onQuickView={(prod) => setQuickViewProduct(prod)}
           />
         ))}
       </div>

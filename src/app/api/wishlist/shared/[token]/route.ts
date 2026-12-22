@@ -2,7 +2,6 @@ import { and, eq, inArray } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb, schema } from "@/db";
 import { ensureDbReady } from "@/db/bootstrap";
-import { PRODUCTS } from "@/data/products";
 
 /**
  * Public read-only shared wishlist endpoint.
@@ -62,20 +61,23 @@ export async function GET(
   const items = slugs
     .map((slug) => {
       const dbP = prodMap.get(slug);
-      const staticP = PRODUCTS.find((p) => p.slug === slug);
-      if (!dbP && !staticP) return null;
+      if (!dbP || dbP.status !== "published") return null;
       return {
         slug,
-        name: dbP?.name ?? staticP!.name,
-        brand: dbP?.brand ?? staticP!.brand,
-        series: dbP?.series ?? staticP!.series,
-        category: dbP?.category ?? staticP!.category,
-        pricePaise: dbP?.pricePaise ?? staticP!.price * 100,
-        compareAtPricePaise:
-          dbP?.compareAtPricePaise ??
-          (staticP?.compareAtPrice ? staticP.compareAtPrice * 100 : null),
-        image: dbP?.images?.[0] ?? staticP?.front ?? "",
-        specs: dbP?.specs ?? staticP!.specs,
+        name: dbP.name,
+        brand: dbP.brand,
+        series: dbP.series,
+        category: dbP.category,
+        pricePaise: dbP.pricePaise,
+        compareAtPricePaise: dbP.compareAtPricePaise,
+        image: dbP.images?.[0] ?? "",
+        specs: dbP.specs
+          ? (() => {
+              const { internalMeta: _internalMeta, ...publicSpecs } = dbP.specs;
+              void _internalMeta;
+              return publicSpecs;
+            })()
+          : undefined,
       };
     })
     .filter(Boolean);

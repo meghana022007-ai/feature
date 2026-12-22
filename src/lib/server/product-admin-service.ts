@@ -10,6 +10,7 @@ import type {
 } from "@/lib/api/types";
 import { recordAuditLog } from "@/lib/audit";
 import type { ImportNormalizedRow } from "@/lib/domain/import-csv";
+import { rupeesToPaise } from "@/lib/format";
 import { adminDb } from "./admin-db";
 import {
   computeAvailableOnline,
@@ -24,6 +25,7 @@ import { revalidateStorefrontCatalogue } from "./storefront-revalidate";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALLOWED_GST_BPS = new Set([0, 500, 1200, 1800, 2800]);
+const VALID_HSN_RE = /^[a-z0-9]{4,8}$/i;
 const VALID_CATEGORIES = new Set([
   "racquets",
   "shoes",
@@ -32,6 +34,33 @@ const VALID_CATEGORIES = new Set([
   "grips",
   "accessories",
 ]);
+
+function assertTaxConfirmedForPublish(params: {
+  hsnCode: string;
+  gstRateBps: number;
+  specs?: ProductSpecsJson | null;
+  productLabel?: string;
+}): void {
+  const label = params.productLabel ? ` for "${params.productLabel}"` : "";
+  if (params.specs?.taxConfirmed === false) {
+    throw new ProductAdminError(
+      400,
+      `Cannot publish${label}: HSN and GST tax details are marked unconfirmed. Client/accountant confirmation is required.`
+    );
+  }
+  if (!VALID_HSN_RE.test(params.hsnCode.trim())) {
+    throw new ProductAdminError(
+      400,
+      `Cannot publish${label}: a confirmed 4–8 digit HSN code is required.`
+    );
+  }
+  if (!ALLOWED_GST_BPS.has(params.gstRateBps)) {
+    throw new ProductAdminError(
+      400,
+      `Cannot publish${label}: a confirmed GST rate (0, 5, 12, 18, or 28%) is required.`
+    );
+  }
+}
 
 export class ProductAdminError extends Error {
   readonly status: number;
@@ -56,43 +85,64 @@ function buildSpecsJson(
   existing?: ProductSpecsJson | null
 ): ProductSpecsJson {
   const base: ProductSpecsJson = {
-    weight: attributes.weight?.trim() || existing?.weight || "Standard",
-    balance: attributes.balance?.trim() || existing?.balance || "Balanced",
-    flex: attributes.flex?.trim() || existing?.flex || "Medium",
-    level: attributes.level?.trim() || existing?.level || "Intermediate",
+    weight: attributes.weight?.trim() ?? existing?.weight ?? "",
+    balance: attributes.balance?.trim() ?? existing?.balance ?? "",
+    flex: attributes.flex?.trim() ?? existing?.flex ?? "",
+    level: attributes.level?.trim() ?? existing?.level ?? "",
   };
-  if (attributes.playStyle?.trim()) base.playStyle = attributes.playStyle.trim();
-  if (attributes.accessoryGroup?.trim()) {
-    base.accessoryGroup = attributes.accessoryGroup.trim();
-  }
-  if (
-    attributes.maxTensionLbs?.trim() &&
-    Number.isFinite(Number(attributes.maxTensionLbs.trim()))
-  ) {
-    base.maxTensionLbs = Number(attributes.maxTensionLbs.trim());
-  }
-  if (attributes.recommendedTension?.trim()) {
-    base.recommendedTension = attributes.recommendedTension.trim();
-  }
-  if (attributes.material?.trim()) base.material = attributes.material.trim();
-  if (attributes.sizeRange?.trim()) base.sizeRange = attributes.sizeRange.trim();
-  if (attributes.width?.trim()) base.width = attributes.width.trim();
-  if (attributes.courtType?.trim()) base.courtType = attributes.courtType.trim();
-  if (attributes.fit?.trim()) base.fit = attributes.fit.trim();
-  if (attributes.capacity?.trim()) base.capacity = attributes.capacity.trim();
-  if (attributes.gripType?.trim()) base.gripType = attributes.gripType.trim();
-  if (attributes.spec?.trim()) base.spec = attributes.spec.trim();
-
-  const knownKeys = new Set([
-    "weight",
-    "balance",
-    "flex",
-    "level",
+  const optionalStringKeys: Array<
+    keyof Pick<
+      ProductSpecsJson,
+      | "playStyle"
+      | "accessoryGroup"
+      | "recommendedTension"
+      | "material"
+      | "frameMaterial"
+      | "shaftMaterial"
+      | "cushioning"
+      | "stability"
+      | "outsole"
+      | "upperMaterial"
+      | "dimensions"
+      | "compartments"
+      | "shoeCompartment"
+      | "thermalProtection"
+      | "intendedUsage"
+      | "featherType"
+      | "corkType"
+      | "speed"
+      | "gauge"
+      | "length"
+      | "sizeRange"
+      | "width"
+      | "courtType"
+      | "fit"
+      | "capacity"
+      | "gripType"
+      | "spec"
+      | "externalRef"
+    >
+  > = [
     "playStyle",
     "accessoryGroup",
-    "maxTensionLbs",
     "recommendedTension",
     "material",
+    "frameMaterial",
+    "shaftMaterial",
+    "cushioning",
+    "stability",
+    "outsole",
+    "upperMaterial",
+    "dimensions",
+    "compartments",
+    "shoeCompartment",
+    "thermalProtection",
+    "intendedUsage",
+    "featherType",
+    "corkType",
+    "speed",
+    "gauge",
+    "length",
     "sizeRange",
     "width",
     "courtType",
@@ -100,6 +150,58 @@ function buildSpecsJson(
     "capacity",
     "gripType",
     "spec",
+    "externalRef",
+  ];
+  for (const key of optionalStringKeys) {
+    const val = attributes[key]?.trim() ?? existing?.[key];
+    if (val) base[key] = val;
+  }
+  if (
+    attributes.minTensionLbs?.trim() &&
+    Number.isFinite(Number(attributes.minTensionLbs.trim()))
+  ) {
+    base.minTensionLbs = Number(attributes.minTensionLbs.trim());
+  } else if (typeof existing?.minTensionLbs === "number") {
+    base.minTensionLbs = existing.minTensionLbs;
+  }
+  if (
+    attributes.maxTensionLbs?.trim() &&
+    Number.isFinite(Number(attributes.maxTensionLbs.trim()))
+  ) {
+    base.maxTensionLbs = Number(attributes.maxTensionLbs.trim());
+  } else if (typeof existing?.maxTensionLbs === "number") {
+    base.maxTensionLbs = existing.maxTensionLbs;
+  }
+  if (
+    attributes.factoryStringing === "unstrung" ||
+    attributes.factoryStringing === "strung"
+  ) {
+    base.factoryStringing = attributes.factoryStringing;
+  } else if (existing?.factoryStringing) {
+    base.factoryStringing = existing.factoryStringing;
+  }
+  if (attributes.taxConfirmed === "true") {
+    base.taxConfirmed = true;
+  } else if (attributes.taxConfirmed === "false") {
+    base.taxConfirmed = false;
+  } else if (typeof existing?.taxConfirmed === "boolean") {
+    base.taxConfirmed = existing.taxConfirmed;
+  }
+  if (existing?.variantTensionLimits) {
+    base.variantTensionLimits = existing.variantTensionLimits;
+  }
+
+  const knownKeys = new Set<string>([
+    "weight",
+    "balance",
+    "flex",
+    "level",
+    "minTensionLbs",
+    "maxTensionLbs",
+    "factoryStringing",
+    "taxConfirmed",
+    "variantTensionLimits",
+    ...optionalStringKeys,
   ]);
   const extra: Record<string, string> = {};
   for (const [k, v] of Object.entries(attributes)) {
@@ -191,6 +293,15 @@ export async function upsertAdminProduct(
   const perms = ROLE_PERMISSIONS[actor.role];
   if (!perms.canManageProducts) {
     throw new ProductAdminError(403, "Forbidden: lacks permission to manage products.");
+  }
+  const specsJsonPreview = buildSpecsJson(input.attributes, null);
+  if (input.status === "published") {
+    assertTaxConfirmedForPublish({
+      hsnCode: input.hsnCode,
+      gstRateBps: input.gstRateBps,
+      specs: specsJsonPreview,
+      productLabel: input.name,
+    });
   }
   validatePricingAndTax(input);
 
@@ -540,7 +651,7 @@ export async function upsertAdminProduct(
     },
   });
 
-  revalidateStorefrontCatalogue([result.finalSlug]);
+  revalidateStorefrontCatalogue([result.finalSlug], [slugifyName(input.brand)]);
 
   const dto = await adminDb.products.getById(result.savedProductId, {
     canViewCost: perms.canViewCostAndProfit,
@@ -669,6 +780,12 @@ export async function mutateAdminProduct(
       : "draft";
 
   if (nextStatus === "published") {
+    assertTaxConfirmedForPublish({
+      hsnCode: src.hsnCode,
+      gstRateBps: src.gstRateBps,
+      specs: src.specs,
+      productLabel: src.name,
+    });
     const validVariant = srcVariants.some((v) => !v.isArchived && v.pricePaise > 0);
     if (!validVariant) {
       throw new ProductAdminError(
@@ -692,7 +809,7 @@ export async function mutateAdminProduct(
     afterData: { status: nextStatus, reason: reason ?? null },
   });
 
-  revalidateStorefrontCatalogue([src.slug]);
+  revalidateStorefrontCatalogue([src.slug], [slugifyName(src.brand)]);
 
   const dto = await adminDb.products.getById(id, {
     canViewCost: perms.canViewCostAndProfit,
@@ -715,7 +832,12 @@ export async function deleteAdminProductSafely(
 
   const db = getDb();
   const [src] = await db
-    .select({ id: schema.products.id, slug: schema.products.slug, name: schema.products.name })
+    .select({
+      id: schema.products.id,
+      slug: schema.products.slug,
+      name: schema.products.name,
+      brand: schema.products.brand,
+    })
     .from(schema.products)
     .where(eq(schema.products.id, id))
     .limit(1);
@@ -754,7 +876,7 @@ export async function deleteAdminProductSafely(
     beforeData: { slug: src.slug, name: src.name },
   });
 
-  revalidateStorefrontCatalogue([src.slug]);
+  revalidateStorefrontCatalogue([src.slug], [slugifyName(src.brand)]);
   return { deleted: true, slug: src.slug };
 }
 
@@ -811,6 +933,14 @@ export async function bulkUpdateAdminProducts(
             : input.action === "draft"
             ? "draft"
             : "archived";
+        if (nextStatus === "published") {
+          assertTaxConfirmedForPublish({
+            hsnCode: p.hsnCode,
+            gstRateBps: p.gstRateBps,
+            specs: p.specs,
+            productLabel: p.name,
+          });
+        }
         await tx
           .update(schema.products)
           .set({ status: nextStatus, updatedAt: now })
@@ -916,10 +1046,89 @@ export async function bulkUpdateAdminProducts(
   return { updatedCount };
 }
 
+export interface ImportProductsOptions {
+  dryRun?: boolean;
+  defaultSafetyBuffer?: number;
+  defaultLowStockThreshold?: number;
+  /**
+   * When false, newly imported variants preserve physicalStock while setting
+   * onlineAllocation = 0 (unless a row explicitly specifies onlineAllocation).
+   */
+  allocateOnlineStock?: boolean;
+}
+
+function resolveImportedOnlineAllocation(
+  row: ImportNormalizedRow,
+  options: ImportProductsOptions
+): number {
+  if (row.onlineAllocation !== undefined) {
+    return Math.min(Math.max(0, row.onlineAllocation), row.stockQty);
+  }
+  if (options.allocateOnlineStock === false) {
+    return 0;
+  }
+  return row.stockQty;
+}
+
+export interface ImportProductsResult {
+  createdCount: number;
+  updatedCount: number;
+  createdVariantsCount: number;
+  updatedVariantsCount: number;
+  dryRun: boolean;
+  brandsToCreate: string[];
+  warnings: string[];
+  conflicts: string[];
+}
+
+function mergeImportedSpecs(
+  lead: ImportNormalizedRow,
+  existing?: ProductSpecsJson | null
+): ProductSpecsJson {
+  const incoming = lead.specs;
+  const base: ProductSpecsJson = {
+    weight: incoming?.weight ?? existing?.weight ?? "",
+    balance: incoming?.balance ?? existing?.balance ?? "",
+    flex: incoming?.flex ?? existing?.flex ?? "",
+    level: incoming?.level ?? existing?.level ?? "",
+  };
+  if (existing) {
+    Object.assign(base, existing, {
+      weight: incoming?.weight ?? existing.weight ?? "",
+      balance: incoming?.balance ?? existing.balance ?? "",
+      flex: incoming?.flex ?? existing.flex ?? "",
+      level: incoming?.level ?? existing.level ?? "",
+    });
+  }
+  if (incoming) {
+    for (const [k, v] of Object.entries(incoming)) {
+      if (k === "internalMeta") continue;
+      if (v !== undefined && v !== null && v !== "") {
+        if (k === "attributes" && typeof v === "object") {
+          base.attributes = { ...(existing?.attributes ?? {}), ...(v as Record<string, string>) };
+        } else {
+          (base as unknown as Record<string, unknown>)[k] = v;
+        }
+      }
+    }
+  }
+  if (lead.internalMeta && Object.keys(lead.internalMeta).length > 0) {
+    base.internalMeta = {
+      ...(existing?.internalMeta ?? {}),
+      ...lead.internalMeta,
+    };
+  }
+  if (lead.externalRef) {
+    base.externalRef = lead.externalRef;
+  }
+  return base;
+}
+
 export async function importAdminProductRows(
   actor: User,
-  rows: ImportNormalizedRow[]
-): Promise<{ createdCount: number; updatedCount: number }> {
+  rows: ImportNormalizedRow[],
+  options: ImportProductsOptions = {}
+): Promise<ImportProductsResult> {
   const perms = ROLE_PERMISSIONS[actor.role];
   if (!perms.canManageProducts) {
     throw new ProductAdminError(403, "Forbidden: lacks permission to manage products.");
@@ -928,31 +1137,172 @@ export async function importAdminProductRows(
     throw new ProductAdminError(403, "Forbidden: CSV import requires price editing permission.");
   }
 
+  const dryRun = Boolean(options.dryRun);
+  const defaultSafetyBuffer = options.defaultSafetyBuffer ?? 1;
+  const defaultLowStockThreshold = options.defaultLowStockThreshold ?? 3;
+  const canViewCost = perms.canViewCostAndProfit;
+
   const seenSkus = new Set<string>();
   for (const row of rows) {
     const skuKey = row.sku.trim().toUpperCase();
     if (seenSkus.has(skuKey)) {
-      throw new ProductAdminError(409, `Duplicate SKU "${row.sku}" in CSV import rows.`);
+      throw new ProductAdminError(409, `Duplicate SKU "${row.sku}" in import rows.`);
     }
     seenSkus.add(skuKey);
+    if (
+      row.compareAtPriceRs !== undefined &&
+      row.compareAtPriceRs !== null &&
+      row.compareAtPriceRs < row.priceRs
+    ) {
+      throw new ProductAdminError(
+        400,
+        `MRP (compare-at price) for SKU "${row.sku}" cannot be less than selling price.`
+      );
+    }
+  }
+
+  const warnings: string[] = [];
+  const conflicts: string[] = [];
+
+  for (const row of rows) {
+    const buf = row.safetyBuffer ?? defaultSafetyBuffer;
+    const onlineAlloc = resolveImportedOnlineAllocation(row, options);
+    if (onlineAlloc > 0 && row.stockQty === 1 && buf >= 1) {
+      warnings.push(
+        `SKU "${row.sku}": stockQty=1 with safetyBuffer=${buf} will display as out of stock online (availableOnline=0).`
+      );
+    } else if (onlineAlloc > 0 && row.stockQty === 1 && buf === 0) {
+      warnings.push(
+        `SKU "${row.sku}": single-unit SKU allocated online (safetyBuffer=0) requires explicit owner approval for real inventory.`
+      );
+    }
+    const rowHasTax =
+      Boolean(row.hsnCode?.trim()) && row.gstRatePercent !== undefined;
+    if (!rowHasTax || row.taxConfirmed === false) {
+      if (row.status === "published") {
+        throw new ProductAdminError(
+          400,
+          `Cannot publish SKU "${row.sku}": HSN and GST tax details are missing or unconfirmed. Import as draft first.`
+        );
+      }
+      warnings.push(
+        `SKU "${row.sku}": tax details missing/unconfirmed — forced to draft and blocked from publishing until confirmed.`
+      );
+    }
+  }
+
+  // Group rows by explicit parentKey / slug when supplied, otherwise product identity
+  const groups = new Map<string, ImportNormalizedRow[]>();
+  for (const r of rows) {
+    const key = r.parentKey?.trim()
+      ? `parent::${r.parentKey.trim().toLowerCase()}`
+      : r.slug?.trim()
+      ? `slug::${slugifyName(r.slug)}`
+      : `${r.productName.trim().toLowerCase()}::${r.brand.trim().toLowerCase()}::${r.category}`;
+    const list = groups.get(key) ?? [];
+    list.push(r);
+    groups.set(key, list);
   }
 
   const db = getDb();
+
+  // Check brand taxonomy additions up front
+  const existingBrands = await db
+    .select({ name: schema.catalogBrands.name, slug: schema.catalogBrands.slug })
+    .from(schema.catalogBrands);
+  const existingBrandNames = new Set(existingBrands.map((b) => b.name.toLowerCase()));
+  const existingBrandSlugs = new Set(existingBrands.map((b) => b.slug.toLowerCase()));
+  const brandsToCreateMap = new Map<string, string>();
+  for (const r of rows) {
+    const trimmed = r.brand.trim();
+    const bSlug = slugifyName(trimmed);
+    if (!existingBrandNames.has(trimmed.toLowerCase()) && !existingBrandSlugs.has(bSlug)) {
+      brandsToCreateMap.set(bSlug, trimmed);
+    }
+  }
+  const brandsToCreate = Array.from(brandsToCreateMap.values());
+
+  if (dryRun) {
+    let createdCount = 0;
+    let updatedCount = 0;
+    let createdVariantsCount = 0;
+    let updatedVariantsCount = 0;
+
+    for (const groupRows of groups.values()) {
+      const lead = groupRows[0];
+      const skus = groupRows.map((g) => g.sku.trim());
+      const existingVars = await db
+        .select()
+        .from(schema.productVariants)
+        .where(inArray(schema.productVariants.sku, skus));
+      const distinctProductIds = new Set(existingVars.map((v) => v.productId));
+
+      if (distinctProductIds.size > 1) {
+        conflicts.push(
+          `Group "${lead.productName}" references SKUs belonging to ${distinctProductIds.size} different products.`
+        );
+        continue;
+      }
+
+      if (existingVars.length > 0) {
+        updatedCount += 1;
+        updatedVariantsCount += existingVars.length;
+        createdVariantsCount += groupRows.length - existingVars.length;
+      } else {
+        createdCount += 1;
+        createdVariantsCount += groupRows.length;
+        if (lead.slug?.trim()) {
+          const desiredSlug = slugifyName(lead.slug);
+          const [slugTaken] = await db
+            .select({ id: schema.products.id })
+            .from(schema.products)
+            .where(eq(schema.products.slug, desiredSlug))
+            .limit(1);
+          if (slugTaken) {
+            warnings.push(
+              `Slug "${desiredSlug}" for "${lead.productName}" already exists; a suffixed slug would be generated on commit.`
+            );
+          }
+        }
+      }
+    }
+
+    return {
+      createdCount,
+      updatedCount,
+      createdVariantsCount,
+      updatedVariantsCount,
+      dryRun: true,
+      brandsToCreate,
+      warnings,
+      conflicts,
+    };
+  }
+
   const actorUserId = UUID_RE.test(actor.id) ? actor.id : null;
   const now = new Date();
   const touchedSlugs: string[] = [];
+  const touchedBrandSlugs = new Set<string>();
 
   const counts = await db.transaction(async (tx) => {
     let createdCount = 0;
     let updatedCount = 0;
+    let createdVariantsCount = 0;
+    let updatedVariantsCount = 0;
 
-    // Group rows by product identity (name + brand + category)
-    const groups = new Map<string, ImportNormalizedRow[]>();
-    for (const r of rows) {
-      const key = `${r.productName.trim().toLowerCase()}::${r.brand.trim().toLowerCase()}::${r.category}`;
-      const list = groups.get(key) ?? [];
-      list.push(r);
-      groups.set(key, list);
+    // Ensure referenced brands exist in catalog_brands
+    for (const [bSlug, bName] of brandsToCreateMap.entries()) {
+      await tx
+        .insert(schema.catalogBrands)
+        .values({
+          slug: bSlug,
+          name: bName,
+          displayOrder: 99,
+          isVisible: true,
+          isArchived: false,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
     }
 
     for (const groupRows of groups.values()) {
@@ -964,54 +1314,241 @@ export async function importAdminProductRows(
         .where(inArray(schema.productVariants.sku, skus));
 
       const existingBySku = new Map(existingVars.map((v) => [v.sku, v]));
+      const distinctProductIds = new Set(existingVars.map((v) => v.productId));
 
-      if (existingVars.length > 0 && existingVars.length === groupRows.length) {
+      if (distinctProductIds.size > 1) {
+        throw new ProductAdminError(
+          409,
+          `SKUs in group "${lead.productName}" belong to multiple different existing products.`
+        );
+      }
+
+      if (existingVars.length > 0) {
         const targetProductId = existingVars[0].productId;
+        const [targetProduct] = await tx
+          .select()
+          .from(schema.products)
+          .where(eq(schema.products.id, targetProductId))
+          .limit(1);
+
+        if (!targetProduct) {
+          throw new ProductAdminError(404, "Target product for SKU update was not found.");
+        }
+        touchedSlugs.push(targetProduct.slug);
+        touchedBrandSlugs.add(slugifyName(targetProduct.brand));
+
         for (const r of groupRows) {
           const ev = existingBySku.get(r.sku.trim());
-          if (!ev || ev.productId !== targetProductId) {
-            throw new ProductAdminError(
-              409,
-              `SKU "${r.sku}" belongs to a different product.`
-            );
-          }
-          const pricePaise = Math.round(r.priceRs * 100);
-          const costPaise = Math.round(r.costPriceRs * 100);
-          await tx
-            .update(schema.productVariants)
-            .set({
-              pricePaise,
-              costPricePaise: costPaise,
-              updatedAt: now,
-            })
-            .where(eq(schema.productVariants.id, ev.id));
+          const pricePaise = rupeesToPaise(r.priceRs);
+          const compareAtPricePaise =
+            r.compareAtPriceRs !== undefined
+              ? r.compareAtPriceRs === null
+                ? null
+                : rupeesToPaise(r.compareAtPriceRs)
+              : undefined;
+          const costPaise =
+            canViewCost && r.costPriceRs !== undefined
+              ? rupeesToPaise(r.costPriceRs)
+              : undefined;
+          const colourName = r.colour?.trim() || "Standard";
+          const sizeLabel = r.sizeOrSpec?.trim() || "Standard";
 
-          try {
-            await syncVariantStockFromProductTx(tx, {
-              variant: ev,
-              nextOnlineQty: r.stockQty,
-              isArchived: ev.isArchived,
-              actorUserId,
-              referenceId: targetProductId,
-              note: `CSV import stock update (${r.sku.trim()})`,
-              reason: "stock_received",
+          if (ev) {
+            const desiredOnline = resolveImportedOnlineAllocation(r, options);
+            const nextSafetyBuffer = r.safetyBuffer ?? ev.safetyBuffer;
+            const explicitAllocationMode =
+              options.allocateOnlineStock === false || r.onlineAllocation !== undefined;
+
+            await tx
+              .update(schema.productVariants)
+              .set({
+                pricePaise,
+                ...(compareAtPricePaise !== undefined ? { compareAtPricePaise } : {}),
+                ...(costPaise !== undefined ? { costPricePaise: costPaise } : {}),
+                ...(r.barcode?.trim() ? { barcode: r.barcode.trim() } : {}),
+                ...(r.colour?.trim() ? { colourName } : {}),
+                ...(r.colourHex ? { colourHex: r.colourHex } : {}),
+                ...(r.sizeOrSpec?.trim() ? { sizeLabel } : {}),
+                ...(r.colour?.trim() || r.sizeOrSpec?.trim()
+                  ? { title: `${r.colour?.trim() || ev.colourName} · ${r.sizeOrSpec?.trim() || ev.sizeLabel}` }
+                  : {}),
+                ...(r.safetyBuffer !== undefined ? { safetyBuffer: r.safetyBuffer } : {}),
+                ...(r.lowStockThreshold !== undefined
+                  ? { lowStockThreshold: r.lowStockThreshold }
+                  : {}),
+                updatedAt: now,
+              })
+              .where(eq(schema.productVariants.id, ev.id));
+
+            if (explicitAllocationMode) {
+              if (desiredOnline < ev.reservedStock) {
+                throw new ProductAdminError(
+                  409,
+                  `Cannot set online allocation for SKU "${ev.sku}" to ${desiredOnline} while ${ev.reservedStock} unit(s) are reserved.`
+                );
+              }
+              const nextPhysical = Math.max(r.stockQty, desiredOnline);
+              const nextAvailable = computeAvailableOnline({
+                onlineAllocation: desiredOnline,
+                reservedStock: ev.reservedStock,
+                safetyBuffer: nextSafetyBuffer,
+              });
+              await tx
+                .update(schema.productVariants)
+                .set({
+                  physicalStock: nextPhysical,
+                  onlineAllocation: desiredOnline,
+                  inStock: !ev.isArchived && nextAvailable > 0,
+                  updatedAt: now,
+                })
+                .where(eq(schema.productVariants.id, ev.id));
+
+              if (nextPhysical !== ev.physicalStock) {
+                await seedVariantInitialStockTx(tx, {
+                  variantId: ev.id,
+                  initialQty: Math.abs(nextPhysical - ev.physicalStock),
+                  actorUserId,
+                  referenceId: targetProductId,
+                  fieldAffected: "physical_stock",
+                  note: `Catalogue import physical stock sync (${r.sku.trim()}: ${ev.physicalStock} -> ${nextPhysical})`,
+                });
+              }
+            } else {
+              try {
+                await syncVariantStockFromProductTx(tx, {
+                  variant: {
+                    ...ev,
+                    safetyBuffer: nextSafetyBuffer,
+                  },
+                  nextOnlineQty: desiredOnline,
+                  isArchived: ev.isArchived,
+                  actorUserId,
+                  referenceId: targetProductId,
+                  note: `Catalogue import stock update (${r.sku.trim()})`,
+                  reason: "stock_received",
+                });
+              } catch (err) {
+                rethrowInventoryAsProductError(err);
+              }
+            }
+            updatedVariantsCount += 1;
+          } else {
+            const safetyBuffer = r.safetyBuffer ?? defaultSafetyBuffer;
+            const lowStockThreshold = r.lowStockThreshold ?? defaultLowStockThreshold;
+            const desiredOnline = resolveImportedOnlineAllocation(r, options);
+            const avail = computeAvailableOnline({
+              onlineAllocation: desiredOnline,
+              reservedStock: 0,
+              safetyBuffer,
             });
-          } catch (err) {
-            rethrowInventoryAsProductError(err);
+            const [createdVar] = await tx
+              .insert(schema.productVariants)
+              .values({
+                productId: targetProductId,
+                sku: r.sku.trim(),
+                barcode: r.barcode?.trim() || null,
+                billingCode: r.sku.trim(),
+                title: `${colourName} · ${sizeLabel}`,
+                colourName,
+                colourHex: r.colourHex ?? "#161B19",
+                sizeLabel,
+                pricePaise,
+                compareAtPricePaise: compareAtPricePaise ?? null,
+                costPricePaise: costPaise ?? 0,
+                physicalStock: r.stockQty,
+                onlineAllocation: desiredOnline,
+                safetyBuffer,
+                reservedStock: 0,
+                lowStockThreshold,
+                inStock: avail > 0,
+                isArchived: false,
+                createdAt: now,
+                updatedAt: now,
+              })
+              .returning({ id: schema.productVariants.id });
+
+            await seedVariantInitialStockTx(tx, {
+              variantId: createdVar.id,
+              initialQty: r.stockQty,
+              actorUserId,
+              referenceId: targetProduct.slug,
+              fieldAffected: desiredOnline > 0 ? "online_allocation" : "physical_stock",
+              note: `Catalogue import variant added (${r.sku.trim()})`,
+            });
+            createdVariantsCount += 1;
           }
         }
+
+        // Refresh parent metadata & min price without overwriting existing fields with blanks
+        const allProductVars = await tx
+          .select()
+          .from(schema.productVariants)
+          .where(eq(schema.productVariants.productId, targetProductId));
+        const activeVars = allProductVars.filter((v) => !v.isArchived);
+        const pricePool = activeVars.length > 0 ? activeVars : allProductVars;
+        const nextMinPrice = Math.min(...pricePool.map((v) => v.pricePaise));
+        const nextSpecs = mergeImportedSpecs(lead, targetProduct.specs);
+        const leadHasTax =
+          Boolean(lead.hsnCode?.trim()) && lead.gstRatePercent !== undefined;
+        if (lead.taxConfirmed === false || !leadHasTax) {
+          nextSpecs.taxConfirmed =
+            lead.taxConfirmed === false
+              ? false
+              : VALID_HSN_RE.test(targetProduct.hsnCode) &&
+                ALLOWED_GST_BPS.has(targetProduct.gstRateBps) &&
+                targetProduct.specs?.taxConfirmed !== false
+              ? targetProduct.specs?.taxConfirmed
+              : false;
+        } else if (lead.taxConfirmed === true) {
+          nextSpecs.taxConfirmed = true;
+        }
+
+        await tx
+          .update(schema.products)
+          .set({
+            series: lead.series?.trim() || targetProduct.series,
+            subcategory:
+              lead.subcategory !== undefined
+                ? lead.subcategory.trim()
+                : targetProduct.subcategory,
+            description:
+              lead.description !== undefined
+                ? lead.description.trim()
+                : targetProduct.description,
+            highlights:
+              lead.highlights !== undefined
+                ? lead.highlights
+                : targetProduct.highlights,
+            images:
+              lead.images !== undefined && lead.images.length > 0
+                ? Array.from(new Set(lead.images)).slice(0, 10)
+                : targetProduct.images,
+            specs: nextSpecs,
+            hsnCode: lead.hsnCode?.trim() || targetProduct.hsnCode,
+            gstRateBps:
+              lead.gstRatePercent !== undefined
+                ? Math.round(lead.gstRatePercent * 100)
+                : targetProduct.gstRateBps,
+            pricePaise: nextMinPrice,
+            seoTitle:
+              lead.seoTitle !== undefined
+                ? lead.seoTitle.trim() || null
+                : targetProduct.seoTitle,
+            seoDescription:
+              lead.seoDescription !== undefined
+                ? lead.seoDescription.trim() || null
+                : targetProduct.seoDescription,
+            updatedAt: now,
+          })
+          .where(eq(schema.products.id, targetProductId));
+
         updatedCount += 1;
         continue;
       }
 
-      if (existingVars.length > 0) {
-        throw new ProductAdminError(
-          409,
-          `SKU "${existingVars[0].sku}" already exists on another product.`
-        );
-      }
-
-      let baseSlug = slugifyName(lead.productName);
+      let baseSlug = lead.slug?.trim()
+        ? slugifyName(lead.slug)
+        : slugifyName(lead.productName);
       const [slugTaken] = await tx
         .select({ id: schema.products.id })
         .from(schema.products)
@@ -1021,10 +1558,26 @@ export async function importAdminProductRows(
         baseSlug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
       }
       touchedSlugs.push(baseSlug);
+      touchedBrandSlugs.add(slugifyName(lead.brand));
 
       const minPricePaise = Math.min(
-        ...groupRows.map((g) => Math.round(g.priceRs * 100))
+        ...groupRows.map((g) => rupeesToPaise(g.priceRs))
       );
+      const firstCompareAt = groupRows.find(
+        (g) => g.compareAtPriceRs != null && g.compareAtPriceRs > g.priceRs
+      )?.compareAtPriceRs;
+      const leadHasTax =
+        Boolean(lead.hsnCode?.trim()) && lead.gstRatePercent !== undefined;
+      const createdSpecs = mergeImportedSpecs(lead, null);
+      if (!leadHasTax || lead.taxConfirmed === false) {
+        createdSpecs.taxConfirmed = false;
+      } else if (lead.taxConfirmed === true) {
+        createdSpecs.taxConfirmed = true;
+      }
+      const createdStatus =
+        leadHasTax && lead.taxConfirmed !== false
+          ? lead.status ?? "draft"
+          : "draft";
 
       const [createdProd] = await tx
         .insert(schema.products)
@@ -1032,58 +1585,69 @@ export async function importAdminProductRows(
           slug: baseSlug,
           name: lead.productName.trim(),
           brand: lead.brand.trim(),
-          series: lead.series.trim(),
+          series: lead.series?.trim() ?? "",
           category: lead.category,
-          subcategory: "",
-          description: `${lead.brand.trim()} ${lead.series.trim()} tournament gear.`,
-          highlights: [],
+          subcategory: lead.subcategory?.trim() ?? "",
+          description: lead.description?.trim() ?? "",
+          highlights: lead.highlights ?? [],
           pricePaise: minPricePaise,
-          compareAtPricePaise: null,
-          hsnCode: lead.hsnCode.trim(),
-          gstRateBps: Math.round(lead.gstRatePercent * 100),
+          compareAtPricePaise:
+            firstCompareAt != null ? rupeesToPaise(firstCompareAt) : null,
+          hsnCode: lead.hsnCode?.trim() ?? "",
+          gstRateBps:
+            lead.gstRatePercent !== undefined
+              ? Math.round(lead.gstRatePercent * 100)
+              : 0,
           theme: "light",
           badges: [],
-          specs: {
-            weight: "Standard",
-            balance: "Balanced",
-            flex: "Medium",
-            level: "Intermediate",
-          },
-          images: [],
-          status: "draft",
+          specs: createdSpecs,
+          images: lead.images ? Array.from(new Set(lead.images)).slice(0, 10) : [],
+          seoTitle: lead.seoTitle?.trim() || null,
+          seoDescription: lead.seoDescription?.trim() || null,
+          status: createdStatus,
           createdAt: now,
           updatedAt: now,
         })
         .returning({ id: schema.products.id });
 
       for (const r of groupRows) {
-        const pricePaise = Math.round(r.priceRs * 100);
-        const costPaise = Math.round(r.costPriceRs * 100);
-        const csvAvail = computeAvailableOnline({
-          onlineAllocation: r.stockQty,
+        const pricePaise = rupeesToPaise(r.priceRs);
+        const compareAtPricePaise =
+          r.compareAtPriceRs != null ? rupeesToPaise(r.compareAtPriceRs) : null;
+        const costPaise =
+          canViewCost && r.costPriceRs !== undefined
+            ? rupeesToPaise(r.costPriceRs)
+            : 0;
+        const colourName = r.colour?.trim() || "Standard";
+        const sizeLabel = r.sizeOrSpec?.trim() || "Standard";
+        const safetyBuffer = r.safetyBuffer ?? defaultSafetyBuffer;
+        const lowStockThreshold = r.lowStockThreshold ?? defaultLowStockThreshold;
+        const desiredOnline = resolveImportedOnlineAllocation(r, options);
+        const avail = computeAvailableOnline({
+          onlineAllocation: desiredOnline,
           reservedStock: 0,
-          safetyBuffer: 1,
+          safetyBuffer,
         });
         const [createdVar] = await tx
           .insert(schema.productVariants)
           .values({
             productId: createdProd.id,
             sku: r.sku.trim(),
-            barcode: r.barcode.trim(),
+            barcode: r.barcode?.trim() || null,
             billingCode: r.sku.trim(),
-            title: `${r.colour.trim()} · ${r.sizeOrSpec.trim()}`,
-            colourName: r.colour.trim(),
-            colourHex: "#161B19",
-            sizeLabel: r.sizeOrSpec.trim(),
+            title: `${colourName} · ${sizeLabel}`,
+            colourName,
+            colourHex: r.colourHex ?? "#161B19",
+            sizeLabel,
             pricePaise,
-            compareAtPricePaise: null,
+            compareAtPricePaise,
             costPricePaise: costPaise,
             physicalStock: r.stockQty,
-            onlineAllocation: r.stockQty,
-            safetyBuffer: 1,
+            onlineAllocation: desiredOnline,
+            safetyBuffer,
             reservedStock: 0,
-            lowStockThreshold: 3,
-            inStock: csvAvail > 0,
+            lowStockThreshold,
+            inStock: avail > 0,
             isArchived: false,
             createdAt: now,
             updatedAt: now,
@@ -1095,13 +1659,20 @@ export async function importAdminProductRows(
           initialQty: r.stockQty,
           actorUserId,
           referenceId: baseSlug,
-          note: `CSV import (${r.sku.trim()})`,
+          fieldAffected: desiredOnline > 0 ? "online_allocation" : "physical_stock",
+          note: `Catalogue import (${r.sku.trim()})`,
         });
+        createdVariantsCount += 1;
       }
       createdCount += 1;
     }
 
-    return { createdCount, updatedCount };
+    return {
+      createdCount,
+      updatedCount,
+      createdVariantsCount,
+      updatedVariantsCount,
+    };
   });
 
   await recordAuditLog({
@@ -1109,9 +1680,19 @@ export async function importAdminProductRows(
     action: "product.csv_imported",
     entityType: "product",
     entityId: `${rows.length} rows`,
-    afterData: counts,
+    afterData: {
+      ...counts,
+      brandsToCreate,
+      warningsCount: warnings.length,
+    },
   });
 
-  revalidateStorefrontCatalogue(touchedSlugs);
-  return counts;
+  revalidateStorefrontCatalogue(touchedSlugs, Array.from(touchedBrandSlugs));
+  return {
+    ...counts,
+    dryRun: false,
+    brandsToCreate,
+    warnings,
+    conflicts,
+  };
 }

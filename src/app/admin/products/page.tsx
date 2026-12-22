@@ -21,6 +21,7 @@ import { formatInr } from "@/lib/format";
 import { useAdminAuth } from "@/components/admin/AdminProviders";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { CatalogPreviewToggle } from "@/components/admin/CatalogPreviewToggle";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
   DataTable,
@@ -363,6 +364,7 @@ export default function AdminProductsPage() {
               },
             ]}
           />
+          <CatalogPreviewToggle />
           <Link href="/admin/products/import">
             <Button type="button" variant="outline" size="sm">
               <FileSpreadsheet className="w-4 h-4" strokeWidth={1.75} />

@@ -21,6 +21,8 @@ export interface FilterableVariant {
   inStock: boolean;
   availableOnline: number;
   lowStockThreshold?: number;
+  /** Strictly populated only in dev-only draft preview mode; never on public storefront. */
+  previewPhysicalStock?: number;
 }
 
 export interface FilterableProduct {
@@ -62,8 +64,16 @@ export interface FilterableProduct {
     shoeCompartment?: string;
     thermalProtection?: string;
     intendedUsage?: string;
+    featherType?: string;
+    corkType?: string;
+    speed?: string;
+    gauge?: string;
+    length?: string;
+    taxConfirmed?: boolean;
   };
   images: string[];
+  /** Strictly dev-only reference alignment transform; never set in production. */
+  devImageTransform?: { rotateDeg: number; scale?: number; whiteLift?: boolean };
   variants: FilterableVariant[];
   totalAvailable: number;
   inStock: boolean;
@@ -171,6 +181,32 @@ function splitParamValues(val: string | null): string[] {
 
 function uniqueStrings(arr: string[]): string[] {
   return Array.from(new Set(arr.filter(Boolean)));
+}
+
+export function isPreviewDraftProduct(p: FilterableProduct): boolean {
+  return p.badges.includes("PREVIEW · DRAFT");
+}
+
+/**
+ * In normal public/production mode, uses actual available online stock (p.inStock).
+ * In isolated dev preview mode only, reflects positive physical stock so the
+ * "In Stock Only" filter matches displayed preview quantities without enabling purchases.
+ */
+export function hasDisplayableStock(p: FilterableProduct): boolean {
+  if (isPreviewDraftProduct(p)) {
+    return p.variants.some((v) => (v.previewPhysicalStock ?? 0) > 0);
+  }
+  return p.inStock;
+}
+
+export function variantHasDisplayableStock(
+  p: FilterableProduct,
+  v: FilterableVariant
+): boolean {
+  if (isPreviewDraftProduct(p)) {
+    return (v.previewPhysicalStock ?? 0) > 0;
+  }
+  return v.inStock;
 }
 
 export function extractRacquetWeightClasses(p: FilterableProduct): string[] {
@@ -476,10 +512,10 @@ export function computeFacets(
       features[ft] = (features[ft] ?? 0) + 1;
     }
 
-    const priceInr = Math.round(p.pricePaise / 100);
+    const priceInr = p.pricePaise / 100;
     if (priceInr < minPrice) minPrice = priceInr;
     if (priceInr > maxPrice) maxPrice = priceInr;
-    if (p.inStock) inStockCount += 1;
+    if (hasDisplayableStock(p)) inStockCount += 1;
     if ((p.ratingCount ?? 0) > 0 && p.ratingAverage != null) {
       hasRatings = true;
     }
@@ -569,7 +605,7 @@ export function filterAndSortProducts(
         return m ? state.weights.some((w) => w.toUpperCase() === m[1].toUpperCase()) : false;
       });
       if (weightVariants.length > 0) {
-        if (state.inStockOnly && !weightVariants.some((v) => v.inStock)) {
+        if (state.inStockOnly && !weightVariants.some((v) => variantHasDisplayableStock(p, v))) {
           return false;
         }
       } else {
@@ -587,7 +623,7 @@ export function filterAndSortProducts(
         return m ? state.gripSizes.some((g) => g.toUpperCase() === m[1].toUpperCase()) : false;
       });
       if (!gripVariants.length) return false;
-      if (state.inStockOnly && !gripVariants.some((v) => v.inStock)) {
+      if (state.inStockOnly && !gripVariants.some((v) => variantHasDisplayableStock(p, v))) {
         return false;
       }
     }
@@ -620,7 +656,7 @@ export function filterAndSortProducts(
         )
       );
       if (!matchingVariants.length) return false;
-      if (state.inStockOnly && !matchingVariants.some((v) => v.inStock)) {
+      if (state.inStockOnly && !matchingVariants.some((v) => variantHasDisplayableStock(p, v))) {
         return false;
       }
     }
@@ -633,7 +669,7 @@ export function filterAndSortProducts(
           : false;
       });
       if (!matchingCmVariants.length) return false;
-      if (state.inStockOnly && !matchingCmVariants.some((v) => v.inStock)) {
+      if (state.inStockOnly && !matchingCmVariants.some((v) => variantHasDisplayableStock(p, v))) {
         return false;
       }
     }
@@ -655,11 +691,11 @@ export function filterAndSortProducts(
       }
     }
 
-    const priceInr = Math.round(p.pricePaise / 100);
+    const priceInr = p.pricePaise / 100;
     if (state.minPrice !== undefined && priceInr < state.minPrice) return false;
     if (state.maxPrice !== undefined && priceInr > state.maxPrice) return false;
 
-    if (state.inStockOnly && !p.inStock) return false;
+    if (state.inStockOnly && !hasDisplayableStock(p)) return false;
 
     return true;
   });
@@ -763,5 +799,96 @@ export function mapStaticProductToFilterable(p: Product): FilterableProduct {
     inStock: p.inStock && totalAvailable > 0,
     ratingAverage: null,
     ratingCount: 0,
+  };
+}
+
+/**
+ * Converts a live DB-backed FilterableProduct into the Product shape consumed by
+ * QuickViewDrawer so Quick View works on EVERY imported product (not only static demos).
+ */
+export function mapFilterableToQuickViewProduct(p: FilterableProduct): Product {
+  const catRaw = p.category.toLowerCase();
+  const category: Product["category"] =
+    catRaw === "racquets" ||
+    catRaw === "shoes" ||
+    catRaw === "bags" ||
+    catRaw === "apparel"
+      ? catRaw
+      : "accessories";
+
+  const theme: Product["theme"] = p.theme === "dark" ? "dark" : "light";
+
+  const colourMap = new Map<string, { name: string; hex: string }>();
+  const sizeMap = new Map<string, boolean>();
+  for (const v of p.variants) {
+    if (v.colourName && !colourMap.has(v.colourName)) {
+      colourMap.set(v.colourName, {
+        name: v.colourName,
+        hex: v.colourHex || "#162332",
+      });
+    }
+    if (v.sizeLabel) {
+      const prev = sizeMap.get(v.sizeLabel) ?? false;
+      sizeMap.set(v.sizeLabel, prev || v.inStock);
+    }
+  }
+
+  return {
+    slug: p.slug,
+    name: p.name,
+    brand: p.brand,
+    series: p.series,
+    category,
+    price: p.pricePaise / 100,
+    compareAtPrice:
+      p.compareAtPricePaise && p.compareAtPricePaise > p.pricePaise
+        ? p.compareAtPricePaise / 100
+        : undefined,
+    front: p.images[0] || "",
+    back: p.images[1] || p.images[0] || "",
+    gallery: p.images,
+    colours:
+      colourMap.size > 0
+        ? Array.from(colourMap.values())
+        : [{ name: "Standard", hex: "#162332" }],
+    sizes: Array.from(sizeMap.entries()).map(([label, inStock]) => ({
+      label,
+      inStock,
+    })),
+    specs: {
+      weight: p.specs.weight || "",
+      balance: p.specs.balance || "",
+      flex: p.specs.flex || "",
+      level: (p.specs.level || "Intermediate") as Product["specs"]["level"],
+      playStyle: p.specs.playStyle as Product["specs"]["playStyle"],
+      accessoryGroup: p.specs.accessoryGroup as Product["specs"]["accessoryGroup"],
+      factoryStringing: p.specs.factoryStringing as Product["specs"]["factoryStringing"],
+      minTensionLbs: p.specs.minTensionLbs,
+      maxTensionLbs: p.specs.maxTensionLbs,
+      recommendedTension: p.specs.recommendedTension,
+      variantTensionLimits: p.specs.variantTensionLimits,
+      frameMaterial: p.specs.frameMaterial,
+      shaftMaterial: p.specs.shaftMaterial,
+      cushioning: p.specs.cushioning,
+      stability: p.specs.stability,
+      fit: p.specs.fit,
+      outsole: p.specs.outsole,
+      upperMaterial: p.specs.upperMaterial,
+      dimensions: p.specs.dimensions,
+      compartments: p.specs.compartments,
+      material: p.specs.material,
+      shoeCompartment: p.specs.shoeCompartment,
+      thermalProtection: p.specs.thermalProtection,
+      intendedUsage: p.specs.intendedUsage,
+      featherType: p.specs.featherType,
+      corkType: p.specs.corkType,
+      speed: p.specs.speed,
+      gauge: p.specs.gauge,
+      length: p.specs.length,
+    },
+    inStock: p.inStock,
+    badges: p.badges,
+    theme,
+    description: p.description || "",
   };
 }

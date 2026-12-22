@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { PRODUCTS, formatINR } from "@/data/products";
 import type { BagItemInput } from "@/providers/MotionProvider";
-import type { StringingOptionProduct } from "@/app/api/stringing/options/route";
+import type { CatalogStringOption as StringingOptionProduct } from "@/lib/server/stringing";
 
 interface StringingApiResponse {
   serviceAvailable: boolean;

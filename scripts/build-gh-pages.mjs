@@ -8,6 +8,8 @@ const stashDir = path.join(root, ".gh-pages-stash");
 const serverOnlyTargets = [
   { src: path.join(root, "src/app/api"), bak: path.join(stashDir, "api") },
   { src: path.join(root, "src/proxy.ts"), bak: path.join(stashDir, "proxy.ts") },
+  { src: path.join(root, "src/app/robots.ts"), bak: path.join(stashDir, "robots.ts") },
+  { src: path.join(root, "src/app/sitemap.ts"), bak: path.join(stashDir, "sitemap.ts") },
   {
     src: path.join(root, "src/app/admin/orders/[id]"),
     bak: path.join(stashDir, "admin-orders-id"),
@@ -15,6 +17,10 @@ const serverOnlyTargets = [
   {
     src: path.join(root, "src/app/admin/products/[id]"),
     bak: path.join(stashDir, "admin-products-id"),
+  },
+  {
+    src: path.join(root, "src/app/wishlist/shared/[token]"),
+    bak: path.join(stashDir, "wishlist-shared-token"),
   },
 ];
 
