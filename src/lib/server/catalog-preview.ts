@@ -5,67 +5,30 @@ import { getCurrentSessionRecord, isAdminRole } from "@/lib/auth";
 
 export const CATALOG_PREVIEW_COOKIE = "feathers_catalog_preview";
 export const PREVIEW_DRAFT_BADGE = "PREVIEW · DRAFT";
-export const SHOWCASE_VIEW_ONLY_BADGE = "IN-STORE ONLY";
-
-export function isVercelProductionEnv(): boolean {
-  return process.env.VERCEL_ENV?.trim().toLowerCase() === "production";
-}
-
-export function isVercelPreviewEnv(): boolean {
-  return process.env.VERCEL_ENV?.trim().toLowerCase() === "preview";
-}
 
 /**
- * Explicitly opt-in gate for displaying the Neon development draft catalogue
- * directly on the Vercel-Authentication-protected Preview deployment
- * (which runs with NODE_ENV=production).
- *
- * Requires ALL of:
- *   - NOT GitHub Pages static export
- *   - VERCEL_ENV === "preview" (NEVER "production")
- *   - NEON_BRANCH !== "production" (never point preview at production DB)
- *   - FEATHERS_VERCEL_PREVIEW_CATALOGUE === "true"
- */
-export function isVercelPreviewCatalogueEnabled(): boolean {
-  if (process.env.GITHUB_PAGES === "true") return false;
-  if (!isVercelPreviewEnv()) return false;
-  if (process.env.NEON_BRANCH?.trim().toLowerCase() === "production") return false;
-  return process.env.FEATHERS_VERCEL_PREVIEW_CATALOGUE?.trim().toLowerCase() === "true";
-}
-
-/**
- * Hard environment guard: draft catalogue preview is allowed ONLY in:
- *   1. Local non-production (NODE_ENV !== "production"), OR
- *   2. Explicitly opted-in Vercel-Authentication-protected Preview (VERCEL_ENV === "preview").
- * ALWAYS false in production deployments, VERCEL_ENV === "production", and GitHub Pages.
+ * Hard environment guard: draft catalogue preview is strictly forbidden in
+ * production builds and static GitHub Pages exports, even if env vars are set.
  */
 export function isCatalogPreviewAllowedInEnv(): boolean {
-  if (process.env.GITHUB_PAGES === "true") return false;
-  if (isVercelProductionEnv()) return false;
-  if (isVercelPreviewCatalogueEnabled()) return true;
   if (process.env.NODE_ENV === "production") return false;
+  if (process.env.GITHUB_PAGES === "true") return false;
   return true;
 }
 
-/**
- * Unauthenticated env-only loopback preview (localhost development ONLY).
- * ALWAYS false in production builds, Vercel Preview, and Vercel Production.
- */
 export function isEnvDevCataloguePreviewFlagSet(): boolean {
-  if (process.env.NODE_ENV === "production") return false;
-  if (process.env.GITHUB_PAGES === "true") return false;
-  if (isVercelPreviewEnv() || isVercelProductionEnv()) return false;
-  return process.env.FEATHERS_DEV_CATALOGUE_PREVIEW?.trim().toLowerCase() === "true";
+  return (
+    isCatalogPreviewAllowedInEnv() &&
+    process.env.FEATHERS_DEV_CATALOGUE_PREVIEW?.trim().toLowerCase() === "true"
+  );
 }
 
 /**
  * Strictly opt-in local development sandbox flag allowing draft preview items
  * to be added to cart and tested through checkout using real physicalStock - reservedQty.
- * ALWAYS false in production builds, Vercel Preview, Vercel Production, and GitHub Pages.
+ * ALWAYS false in production builds, GitHub Pages exports, or when unset.
  */
 export function isDevPreviewBuyableEnabled(): boolean {
-  if (process.env.NODE_ENV === "production") return false;
-  if (isVercelPreviewEnv() || isVercelProductionEnv()) return false;
   return (
     isEnvDevCataloguePreviewFlagSet() &&
     process.env.FEATHERS_DEV_PREVIEW_BUYABLE?.trim().toLowerCase() === "true"
@@ -141,16 +104,9 @@ export type CatalogPreviewMode = "env" | "admin" | null;
 
 /**
  * Resolves active preview mode for Server Components (fail-closed).
- * - On protected Vercel Preview with FEATHERS_VERCEL_PREVIEW_CATALOGUE=true (and
- *   NEON_BRANCH !== "production"), returns "env" so team members behind Vercel
- *   Authentication can inspect the real non-purchasable draft catalogue directly.
- * - On local loopback dev with FEATHERS_DEV_CATALOGUE_PREVIEW=true, returns "env".
- * - Otherwise requires BOTH the HttpOnly preview cookie AND a live admin session.
- * - ALWAYS returns null on Vercel Production, generic production, and GitHub Pages.
  */
 export async function getCatalogPreviewMode(): Promise<CatalogPreviewMode> {
   if (!isCatalogPreviewAllowedInEnv()) return null;
-  if (isVercelPreviewCatalogueEnabled()) return "env";
   if (await isEnvLoopbackPreviewActiveSsr()) return "env";
   try {
     const store = await cookies();
@@ -163,13 +119,11 @@ export async function getCatalogPreviewMode(): Promise<CatalogPreviewMode> {
 
 /**
  * Resolves active preview mode for Route Handlers (fail-closed).
- * Identical rules to getCatalogPreviewMode(); always non-purchasable & noindex.
  */
 export async function getCatalogPreviewModeForRequest(
   request: NextRequest
 ): Promise<CatalogPreviewMode> {
   if (!isCatalogPreviewAllowedInEnv()) return null;
-  if (isVercelPreviewCatalogueEnabled()) return "env";
   if (isEnvLoopbackPreviewActiveRequest(request)) return "env";
   if (request.cookies.get(CATALOG_PREVIEW_COOKIE)?.value !== "1") return null;
   return (await hasAuthorizedPreviewSession()) ? "admin" : null;

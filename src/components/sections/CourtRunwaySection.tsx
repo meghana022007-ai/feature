@@ -887,15 +887,8 @@ export function CourtRunwaySection({
   // Add active product deterministically from Single Source of Truth (zero timer closure drift)
   const handleDetailAddToCart = () => {
     if (!activeProduct) return;
-    if (
-      activeProduct.badges.includes("PREVIEW · DRAFT") ||
-      activeProduct.badges.includes("IN-STORE ONLY")
-    ) {
-      setDetailError(
-        activeProduct.badges.includes("IN-STORE ONLY")
-          ? "This item is currently available in-store only."
-          : "Draft preview items are not purchasable."
-      );
+    if (activeProduct.badges.includes("PREVIEW · DRAFT")) {
+      setDetailError("Draft preview items are not purchasable.");
       return;
     }
     const sizeObj =
@@ -938,10 +931,8 @@ export function CourtRunwaySection({
     activeProduct.sizes.find((s) => s.label === activeSize) ??
     activeProduct.sizes[0];
   const isActiveDraftPreview = activeProduct.badges.includes("PREVIEW · DRAFT");
-  const isActiveShowcaseOnly = activeProduct.badges.includes("IN-STORE ONLY");
   const isActiveAvailable =
     !isActiveDraftPreview &&
-    !isActiveShowcaseOnly &&
     activeProduct.inStock &&
     (activeSizeObj ? activeSizeObj.inStock : true);
 
@@ -1410,9 +1401,7 @@ export function CourtRunwaySection({
                       : "border-red-600/35 text-red-700 bg-red-50"
                     }`}
                 >
-                  {isActiveShowcaseOnly
-                    ? "In-Store Only"
-                    : isActiveDraftPreview
+                  {isActiveDraftPreview
                     ? "Preview Only"
                     : isActiveAvailable
                     ? "In Stock"
@@ -1731,10 +1720,6 @@ export function CourtRunwaySection({
                     <Check size={15} />
                     <span>Added to Bag</span>
                   </>
-                ) : isActiveShowcaseOnly ? (
-                  <span>In-Store Only</span>
-                ) : isActiveDraftPreview ? (
-                  <span>Preview Only</span>
                 ) : (
                   <>
                     <ShoppingBag size={14} />

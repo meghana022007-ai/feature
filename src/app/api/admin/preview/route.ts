@@ -8,7 +8,6 @@ import {
   CATALOG_PREVIEW_COOKIE,
   isCatalogPreviewAllowedInEnv,
   isCatalogPreviewEnabledForRequest,
-  isVercelPreviewEnv,
 } from "@/lib/server/catalog-preview";
 import { revalidateStorefrontCatalogue } from "@/lib/server/storefront-revalidate";
 
@@ -16,23 +15,11 @@ const ToggleSchema = z.object({
   enabled: z.boolean(),
 });
 
-const NOINDEX_PRIVATE_HEADERS = {
-  "Cache-Control": "private, no-store",
-  "X-Robots-Tag": "noindex, nofollow",
-};
-
-function shouldUseSecureCookie(request: NextRequest): boolean {
-  if (isVercelPreviewEnv()) return true;
-  if (request.nextUrl.protocol === "https:") return true;
-  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
-  return proto === "https";
-}
-
 export async function GET(request: NextRequest) {
   if (!isCatalogPreviewAllowedInEnv()) {
     return NextResponse.json(
       { available: false, active: false },
-      { headers: NOINDEX_PRIVATE_HEADERS }
+      { headers: { "Cache-Control": "private, no-store" } }
     );
   }
 
@@ -40,14 +27,14 @@ export async function GET(request: NextRequest) {
   if ("errorResponse" in auth) {
     return NextResponse.json(
       { available: false, active: false },
-      { headers: NOINDEX_PRIVATE_HEADERS }
+      { headers: { "Cache-Control": "private, no-store" } }
     );
   }
 
   const active = await isCatalogPreviewEnabledForRequest(request);
   return NextResponse.json(
     { available: true, active },
-    { headers: NOINDEX_PRIVATE_HEADERS }
+    { headers: { "Cache-Control": "private, no-store" } }
   );
 }
 
@@ -58,7 +45,7 @@ export async function POST(request: NextRequest) {
   if (!isCatalogPreviewAllowedInEnv()) {
     return NextResponse.json(
       { error: "Catalogue preview is disabled in production." },
-      { status: 403, headers: NOINDEX_PRIVATE_HEADERS }
+      { status: 403 }
     );
   }
 
@@ -75,15 +62,14 @@ export async function POST(request: NextRequest) {
 
   const res = NextResponse.json(
     { available: true, active: parsed.data.enabled },
-    { headers: NOINDEX_PRIVATE_HEADERS }
+    { headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" } }
   );
 
-  const secure = shouldUseSecureCookie(request);
   if (parsed.data.enabled) {
     res.cookies.set(CATALOG_PREVIEW_COOKIE, "1", {
       httpOnly: true,
       sameSite: "lax",
-      secure,
+      secure: false, // dev-only HTTP localhost support
       path: "/",
       maxAge: 60 * 60 * 8, // 8 hours
     });
@@ -91,7 +77,7 @@ export async function POST(request: NextRequest) {
     res.cookies.set(CATALOG_PREVIEW_COOKIE, "", {
       httpOnly: true,
       sameSite: "lax",
-      secure,
+      secure: false,
       path: "/",
       maxAge: 0,
     });

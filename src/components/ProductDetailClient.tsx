@@ -344,9 +344,7 @@ export function ProductDetailClient({
     availableStock <= activeVariant.lowStockThreshold;
 
   const isDraftPreview = product.badges.includes("PREVIEW · DRAFT");
-  const isShowcaseOnly = product.badges.includes("IN-STORE ONLY");
-  const isNonPurchasable = isDraftPreview || isShowcaseOnly;
-  const canPurchase = !isNonPurchasable && !customBlocked && inStockForSelection;
+  const canPurchase = !isDraftPreview && !customBlocked && inStockForSelection;
 
   const effectivePriceInr =
     product.category === "racquets" &&
@@ -869,6 +867,7 @@ export function ProductDetailClient({
                 {product.brand} · {product.series}
               </span>
               {(() => {
+                const isDraftPreview = product.badges.includes("PREVIEW · DRAFT");
                 const previewPhys = isDraftPreview
                   ? activeVariant?.previewPhysicalStock ??
                     liveMeta?.variants?.reduce((s, v) => s + (v.previewPhysicalStock ?? 0), 0) ??
@@ -877,7 +876,7 @@ export function ProductDetailClient({
                 return (
                   <span
                     className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${
-                      isNonPurchasable
+                      isDraftPreview
                         ? "bg-amber-50 text-amber-800 border border-amber-200"
                         : isLowStock
                         ? "bg-amber-50 text-amber-800 border border-amber-200"
@@ -888,7 +887,7 @@ export function ProductDetailClient({
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
-                        isNonPurchasable
+                        isDraftPreview
                           ? "bg-amber-500"
                           : isLowStock
                           ? "bg-amber-500"
@@ -898,9 +897,7 @@ export function ProductDetailClient({
                       }`}
                       aria-hidden="true"
                     />
-                    {isShowcaseOnly
-                      ? "In-store only"
-                      : isDraftPreview
+                    {isDraftPreview
                       ? previewPhys === 0 || previewPhys === null
                         ? "Out of stock"
                         : previewPhys === 1
@@ -1094,8 +1091,6 @@ export function ProductDetailClient({
                     const disabled = !s.existsInColour || !s.inStock;
                     const statusHint = !s.existsInColour
                       ? "Unavailable in selected colour"
-                      : isShowcaseOnly
-                      ? "In-store only (online ordering coming soon)"
                       : isDraftPreview
                       ? "Draft preview (non-purchasable)"
                       : !s.inStock
@@ -1213,8 +1208,6 @@ export function ProductDetailClient({
                   <span>Select Standard racket above</span>
                 ) : sizeRequiredMissing ? (
                   <span>Select variant above</span>
-                ) : isShowcaseOnly ? (
-                  <span>In-store only</span>
                 ) : isDraftPreview ? (
                   <span>Preview only</span>
                 ) : !inStockForSelection ? (
@@ -1467,8 +1460,6 @@ export function ProductDetailClient({
               <span>Select Standard</span>
             ) : sizeRequiredMissing ? (
               <span>Select variant</span>
-            ) : isShowcaseOnly ? (
-              <span>In-store only</span>
             ) : isDraftPreview ? (
               <span>Preview only</span>
             ) : !inStockForSelection ? (
@@ -1553,9 +1544,7 @@ export function ProductDetailClient({
                       }`}
                     >
                       {s.label} ·{" "}
-                      {isShowcaseOnly
-                        ? "In-store only"
-                        : isDraftPreview
+                      {isDraftPreview
                         ? "Preview only"
                         : s.inStock
                         ? "In stock"

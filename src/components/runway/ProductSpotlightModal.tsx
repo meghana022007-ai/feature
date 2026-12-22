@@ -153,18 +153,12 @@ export function ProductSpotlightModal({
   const selectedSizeObj =
     product.sizes.find((s) => s.label === initialSize) ?? product.sizes[0];
   const isDraftPreview = product.badges.includes("PREVIEW · DRAFT");
-  const isShowcaseOnly = product.badges.includes("IN-STORE ONLY");
   const isVariantAvailable =
     !isDraftPreview &&
-    !isShowcaseOnly &&
     product.inStock &&
     (selectedSizeObj ? selectedSizeObj.inStock : true);
 
   const handleAdd = () => {
-    if (isShowcaseOnly) {
-      setValidationError("This item is currently available in-store only.");
-      return;
-    }
     if (isDraftPreview) {
       setValidationError("Draft preview items are not purchasable.");
       return;
@@ -584,10 +578,6 @@ export function ProductSpotlightModal({
                         <Check size={15} />
                         <span>Added to Court Kit</span>
                       </>
-                    ) : isShowcaseOnly ? (
-                      <span>In-Store Only</span>
-                    ) : isDraftPreview ? (
-                      <span>Preview Only</span>
                     ) : (
                       <span>Add to Court Kit</span>
                     )}

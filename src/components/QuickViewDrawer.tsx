@@ -393,12 +393,6 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
         (v) => typeof v.previewPhysicalStock === "number"
       )
   );
-  const isShowcaseOnly = Boolean(
-    !isDraftPreview &&
-      (activeCatalogProduct?.badges.includes("IN-STORE ONLY") ||
-        product?.badges.includes("IN-STORE ONLY"))
-  );
-  const isNonPurchasable = isDraftPreview || isShowcaseOnly;
   const previewPhysicalTotal = isDraftPreview
     ? activeCatalogProduct?.variants.reduce(
         (s, v) => s + (v.previewPhysicalStock ?? 0),
@@ -406,7 +400,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
       ) ?? 0
     : null;
   const canSubmitPurchase = Boolean(
-    !isNonPurchasable && !isUnavailable && variantResolution?.canAddToBag
+    !isDraftPreview && !isUnavailable && variantResolution?.canAddToBag
   );
 
   const handleAddToBag = async (redirectToCheckout = false) => {
@@ -417,7 +411,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
       submittingRef.current ||
       submitting ||
       isUnavailable ||
-      isNonPurchasable
+      isDraftPreview
     ) {
       return;
     }
@@ -572,8 +566,6 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
     ? "Added to bag"
     : isUnavailable
     ? "Unavailable"
-    : isShowcaseOnly
-    ? "In-store only"
     : isDraftPreview
     ? "Preview only"
     : variantResolution?.canAddToBag
@@ -753,7 +745,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                   {availability && (
                     <span
                       className={`absolute bottom-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full bg-white/95 border border-[#111C28]/10 inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                        isNonPurchasable
+                        isDraftPreview
                           ? "text-amber-700"
                           : availability.status === "low_stock"
                           ? "text-amber-700"
@@ -764,7 +756,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          isNonPurchasable
+                          isDraftPreview
                             ? "bg-amber-500"
                             : availability.status === "low_stock"
                             ? "bg-amber-500"
@@ -776,8 +768,6 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                       />
                       {isUnavailable
                         ? "Unavailable"
-                        : isShowcaseOnly
-                        ? "In-store only"
                         : isDraftPreview
                         ? previewPhysicalTotal === 0 || previewPhysicalTotal === null
                           ? "Out of stock"
@@ -1124,7 +1114,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                 )}
               </button>
 
-              {!isNonPurchasable &&
+              {!isDraftPreview &&
                 variantResolution?.resolvedVariant &&
                 clampedQuantity >= maxAllowedQty && (
                   <p className="text-[11px] text-[#475569] text-center">

@@ -200,8 +200,6 @@ export function CollectionProductCard({
   const isAvailable =
     product.inStock && (defaultVariant ? defaultVariant.inStock : true);
   const isDraftPreview = product.badges.includes("PREVIEW · DRAFT");
-  const isShowcaseOnly = product.badges.includes("IN-STORE ONLY");
-  const isNonPurchasable = isDraftPreview || isShowcaseOnly;
   const previewPhysicalTotal = isDraftPreview
     ? product.variants.reduce((s, v) => s + (v.previewPhysicalStock ?? 0), 0)
     : null;
@@ -407,7 +405,7 @@ export function CollectionProductCard({
             </span>
             <span
               className={`inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-medium shrink-0 ${
-                isNonPurchasable
+                isDraftPreview
                   ? "text-amber-700"
                   : isAvailable
                   ? "text-emerald-700"
@@ -416,7 +414,7 @@ export function CollectionProductCard({
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isNonPurchasable
+                  isDraftPreview
                     ? "bg-amber-500"
                     : isAvailable
                     ? "bg-emerald-600"
@@ -424,9 +422,7 @@ export function CollectionProductCard({
                 }`}
                 aria-hidden="true"
               />
-              {isShowcaseOnly
-                ? "In-store only"
-                : isDraftPreview
+              {isDraftPreview
                 ? previewPhysicalTotal === 0 || previewPhysicalTotal === null
                   ? "Out of stock"
                   : previewPhysicalTotal === 1
@@ -514,8 +510,6 @@ export function CollectionProductCard({
                   <ShoppingBag size={14} strokeWidth={1.9} />
                   <span>Add to bag</span>
                 </>
-              ) : isShowcaseOnly ? (
-                <span>In-store only</span>
               ) : isDraftPreview ? (
                 <span>Preview only</span>
               ) : (

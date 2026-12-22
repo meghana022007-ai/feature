@@ -8,15 +8,13 @@ import {
   matchesSearchQuery,
   scoreSearchProduct,
 } from "@/lib/search";
-import { isCatalogPreviewEnabledForRequest } from "@/lib/server/catalog-preview";
 import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
 export async function GET(request: NextRequest) {
   const filterState = parseCollectionFilterParams(request.nextUrl.searchParams);
   const q = filterState.q;
-  const previewActive = await isCatalogPreviewEnabledForRequest(request);
 
-  const enriched = await listPublishedStorefrontProducts({ previewActive });
+  const enriched = await listPublishedStorefrontProducts();
 
   // Search match before facet filtering so facet counts reflect search query
   const searchMatched = enriched.filter((p) => {
@@ -43,19 +41,8 @@ export async function GET(request: NextRequest) {
       ? ordered.slice(0, Math.min(limitParam, 50))
       : ordered;
 
-  return NextResponse.json(
-    {
-      products: limited,
-      facets,
-      ...(previewActive ? { previewMode: true } : {}),
-    },
-    previewActive
-      ? {
-          headers: {
-            "Cache-Control": "private, no-store",
-            "X-Robots-Tag": "noindex, nofollow",
-          },
-        }
-      : undefined
-  );
+  return NextResponse.json({
+    products: limited,
+    facets,
+  });
 }

@@ -16,7 +16,6 @@ import {
   getCollectionMetadata,
   normalizeCategorySlug,
 } from "@/lib/seo";
-import { isCatalogPreviewEnabled } from "@/lib/server/catalog-preview";
 import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
 export function generateStaticParams() {
@@ -35,14 +34,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const base = getCollectionMetadata(slug);
-  if (process.env.GITHUB_PAGES !== "true") {
-    await connection();
-    if (await isCatalogPreviewEnabled()) {
-      return { ...base, robots: { index: false, follow: false } };
-    }
-  }
-  return base;
+  return getCollectionMetadata(slug);
 }
 
 function StaticCollectionShell({ slug }: { slug: string }) {

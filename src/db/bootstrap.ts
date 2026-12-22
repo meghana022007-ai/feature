@@ -1,7 +1,7 @@
 import { and, count, eq, isNull } from "drizzle-orm";
 import { PRODUCTS } from "@/data/products";
 import { hashPassword } from "@/lib/password";
-import { getDbDriver, getDbState, resetCorruptedPgliteState, schema } from "./index";
+import { getDbState, resetCorruptedPgliteState, schema } from "./index";
 
 const BOOTSTRAP_SQL = `
 DO $$ BEGIN
@@ -319,7 +319,6 @@ CREATE INDEX IF NOT EXISTS auth_tokens_user_purpose_idx ON auth_tokens(user_id, 
 ALTER TABLE products ADD COLUMN IF NOT EXISTS subcategory text NOT NULL DEFAULT '';
 ALTER TABLE products ADD COLUMN IF NOT EXISTS highlights jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS model_3d_url text;
-ALTER TABLE products ADD COLUMN IF NOT EXISTS catalogue_visible boolean NOT NULL DEFAULT false;
 ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS compare_at_price_paise integer;
 ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS is_archived boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS products_status_category_idx ON products(status, category);
@@ -1386,15 +1385,9 @@ async function seedDatabaseIfEmpty() {
     }
   }
 
-  // 3. Idempotent seed for demo products and variants from storefront catalog.
-  // Never seed demo products into production, Vercel, when SKIP_DEMO_SEED=true,
-  // or into any PostgreSQL/Neon database unless ALLOW_DEMO_SEED=true is explicitly set.
-  const shouldSeedDemoData =
-    !isProd &&
-    !process.env.VERCEL &&
-    process.env.SKIP_DEMO_SEED !== "true" &&
-    (getDbDriver() === "pglite" || process.env.ALLOW_DEMO_SEED === "true");
-  if (shouldSeedDemoData) {
+  // 3. Idempotent seed for demo products and variants from storefront catalog
+  // Never seed demo products in production, or when SKIP_DEMO_SEED=true.
+  if (!isProd && process.env.SKIP_DEMO_SEED !== "true") {
   const existingProducts = await db
     .select({
       slug: schema.products.slug,
@@ -1519,8 +1512,8 @@ async function seedDatabaseIfEmpty() {
   }
   }
 
-  // 4. Seed realistic sample orders only when demo seeding is explicitly enabled
-  if (shouldSeedDemoData) {
+  // 4. Seed realistic sample orders in non-production only if orders table is empty
+  if (!isProd && process.env.SKIP_DEMO_SEED !== "true") {
     const [{ value: ordersCount }] = await db
       .select({ value: count() })
       .from(schema.orders);

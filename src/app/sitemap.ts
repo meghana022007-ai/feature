@@ -55,10 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     process.env.NEXT_PHASE === "phase-production-build" && !process.env.DATABASE_URL;
   if (!isStaticExport && !skipLocalPgliteDuringBuild) {
     try {
-      const liveProducts = await listPublishedStorefrontProducts({
-        allowPreview: false,
-        includeShowcase: false,
-      });
+      const liveProducts = await listPublishedStorefrontProducts({ allowPreview: false });
       const brandSlugs = Array.from(
         new Set(
           liveProducts

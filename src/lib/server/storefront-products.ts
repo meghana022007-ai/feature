@@ -1,4 +1,4 @@
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getProductBySlug, type Product, type ProductCategory } from "@/data/products";
 import { getDb, schema } from "@/db";
 import { ensureDbReady } from "@/db/bootstrap";
@@ -6,7 +6,6 @@ import type { FilterableProduct } from "@/lib/collectionFilter";
 import { getProductRatingSummaryMap } from "@/lib/reviews";
 import {
   PREVIEW_DRAFT_BADGE,
-  SHOWCASE_VIEW_ONLY_BADGE,
   isCatalogPreviewEnabled,
   isDevPreviewBuyableEnabled,
 } from "@/lib/server/catalog-preview";
@@ -19,34 +18,6 @@ export interface StorefrontQueryOptions {
   allowPreview?: boolean;
   /** Explicit override when a Route Handler already verified isCatalogPreviewEnabledForRequest(). */
   previewActive?: boolean;
-  /** Include non-purchasable public showcase rows (`catalogue_visible = true`). Default true; set false for sitemap.xml. */
-  includeShowcase?: boolean;
-}
-
-function hasApprovedPublicImages(
-  specs: { internalMeta?: { imageRightsStatus?: string } } | null | undefined
-): boolean {
-  const status = specs?.internalMeta?.imageRightsStatus;
-  return status === "approved" || status === "owner_attested_public_showcase";
-}
-
-function getSafeImageTransform(
-  specs: { internalMeta?: Record<string, unknown> } | null | undefined
-): FilterableProduct["devImageTransform"] | undefined {
-  const raw = specs?.internalMeta?.imageTransform;
-  if (!raw || typeof raw !== "object") return undefined;
-  const obj = raw as Record<string, unknown>;
-  const rotateDeg = typeof obj.rotateDeg === "number" ? obj.rotateDeg : 0;
-  const scale = typeof obj.scale === "number" ? obj.scale : undefined;
-  const whiteLift = obj.whiteLift === true ? true : undefined;
-  if (rotateDeg === 0 && (scale === undefined || scale === 1) && !whiteLift) {
-    return undefined;
-  }
-  return {
-    rotateDeg,
-    ...(scale !== undefined ? { scale } : {}),
-    ...(whiteLift ? { whiteLift: true } : {}),
-  };
 }
 
 export interface PublicVariantDto {
@@ -212,8 +183,6 @@ export async function listPublishedStorefrontProducts(
       ? await isCatalogPreviewEnabled()
       : false;
 
-  const includeShowcase = options.includeShowcase !== false;
-
   const [publishedProducts, allVariants, ratingMap, activePromotions] = await Promise.all([
     db
       .select()
@@ -221,14 +190,6 @@ export async function listPublishedStorefrontProducts(
       .where(
         previewActive
           ? inArray(schema.products.status, ["published", "draft"])
-          : includeShowcase
-          ? or(
-              eq(schema.products.status, "published"),
-              and(
-                eq(schema.products.status, "draft"),
-                eq(schema.products.catalogueVisible, true)
-              )
-            )
           : eq(schema.products.status, "published")
       ),
     db
@@ -248,16 +209,10 @@ export async function listPublishedStorefrontProducts(
 
   const mapped = publishedProducts.map((p) => {
     const isDraftPreview = previewActive && p.status === "draft";
-    const isShowcaseOnly = !previewActive && p.status !== "published" && Boolean(p.catalogueVisible);
-    const isNonPublished = isDraftPreview || isShowcaseOnly;
     const sandboxBuyable = isDraftPreview && isDevPreviewBuyableEnabled();
     const baseVars = (variantsByProduct.get(p.id) ?? []).map((v) => {
       const dto = toPublicVariantDto(v);
-      if (!isNonPublished) return dto;
-      if (isShowcaseOnly) {
-        // Public showcase: NEVER expose physical stock or enable online purchase.
-        return { ...dto, availableOnline: 0, inStock: false };
-      }
+      if (!isDraftPreview) return dto;
       if (sandboxBuyable) {
         const sandboxAvail = Math.max(0, v.physicalStock - v.reservedStock);
         return {
@@ -270,7 +225,7 @@ export async function listPublishedStorefrontProducts(
       return { ...dto, availableOnline: 0, inStock: false, previewPhysicalStock: v.physicalStock };
     });
     const vars = baseVars.map((v) => {
-      if (isNonPublished) return v;
+      if (isDraftPreview) return v;
       const promo = computePromotionForProduct({
         unitPricePaise: v.pricePaise,
         productId: p.id,
@@ -289,11 +244,11 @@ export async function listPublishedStorefrontProducts(
       return v;
     });
     const totalAvailable =
-      isNonPublished && !sandboxBuyable
+      isDraftPreview && !sandboxBuyable
         ? 0
         : vars.reduce((s, v) => s + v.availableOnline, 0);
     const ratingInfo = ratingMap.get(p.id);
-    const productPromo = isNonPublished
+    const productPromo = isDraftPreview
       ? { effectivePricePaise: p.pricePaise, promoDiscountPaise: 0, appliedPromotion: null }
       : computePromotionForProduct({
           unitPricePaise: p.pricePaise,
@@ -319,13 +274,10 @@ export async function listPublishedStorefrontProducts(
     const baseBadges = promoBadge && !p.badges.includes(promoBadge)
       ? [promoBadge, ...p.badges]
       : p.badges;
-    const mergedBadges = isShowcaseOnly
-      ? baseBadges.includes(SHOWCASE_VIEW_ONLY_BADGE)
-        ? baseBadges
-        : [SHOWCASE_VIEW_ONLY_BADGE, ...baseBadges]
-      : isDraftPreview && !sandboxBuyable && !baseBadges.includes(PREVIEW_DRAFT_BADGE)
-      ? [PREVIEW_DRAFT_BADGE, ...baseBadges]
-      : baseBadges;
+    const mergedBadges =
+      isDraftPreview && !sandboxBuyable && !baseBadges.includes(PREVIEW_DRAFT_BADGE)
+        ? [PREVIEW_DRAFT_BADGE, ...baseBadges]
+        : baseBadges;
 
     return {
       id: p.id,
@@ -343,19 +295,9 @@ export async function listPublishedStorefrontProducts(
       badges: mergedBadges,
       specs: buildExtendedStorefrontSpecs(p.specs, p.category),
       ...(() => {
-        if (isShowcaseOnly) {
-          if (!hasApprovedPublicImages(p.specs) || p.images.length === 0) {
-            return { images: [] };
-          }
-          const tf = getSafeImageTransform(p.specs);
-          return {
-            images: p.images,
-            ...(tf ? { devImageTransform: tf } : {}),
-          };
-        }
         if (p.images.length > 0) return { images: p.images };
         if (isDraftPreview) {
-          const ref = getDevReferenceEntry(p.slug, { previewActive: true });
+          const ref = getDevReferenceEntry(p.slug);
           if (ref) {
             return {
               images: [ref.url],
@@ -378,19 +320,14 @@ export async function listPublishedStorefrontProducts(
       })(),
       variants: vars,
       totalAvailable,
-      inStock: (!isNonPublished || sandboxBuyable) && totalAvailable > 0,
+      inStock: (!isDraftPreview || sandboxBuyable) && totalAvailable > 0,
       ratingAverage: ratingInfo ? ratingInfo.ratingAverage : null,
       ratingCount: ratingInfo ? ratingInfo.ratingCount : 0,
       createdAt: p.createdAt ? p.createdAt.toISOString() : null,
     };
   });
 
-  const hasNonPublished = mapped.some(
-    (m) =>
-      m.badges.includes(PREVIEW_DRAFT_BADGE) ||
-      m.badges.includes(SHOWCASE_VIEW_ONLY_BADGE)
-  );
-  if (!previewActive && !hasNonPublished) return mapped;
+  if (!previewActive) return mapped;
   return collapseDuplicatePreviewModels(mapped);
 }
 
@@ -589,7 +526,6 @@ function collapseDuplicatePreviewModels(
   for (const item of items) {
     const isGroupedCandidate =
       item.badges.includes(PREVIEW_DRAFT_BADGE) ||
-      item.badges.includes(SHOWCASE_VIEW_ONLY_BADGE) ||
       (sandboxBuyableGlobal &&
         item.variants.some((v) => typeof v.previewPhysicalStock === "number"));
     if (!isGroupedCandidate) {
@@ -693,7 +629,6 @@ export async function getPublishedStorefrontProductBySlug(
       : options.allowPreview === true
       ? await isCatalogPreviewEnabled()
       : false;
-  const includeShowcase = options.includeShowcase !== false;
 
   const [product] = await db
     .select()
@@ -703,14 +638,6 @@ export async function getPublishedStorefrontProductBySlug(
         eq(schema.products.slug, slug),
         previewActive
           ? inArray(schema.products.status, ["published", "draft"])
-          : includeShowcase
-          ? or(
-              eq(schema.products.status, "published"),
-              and(
-                eq(schema.products.status, "draft"),
-                eq(schema.products.catalogueVisible, true)
-              )
-            )
           : eq(schema.products.status, "published")
       )
     )
@@ -718,9 +645,6 @@ export async function getPublishedStorefrontProductBySlug(
 
   if (!product) return null;
   const isDraftPreview = previewActive && product.status === "draft";
-  const isShowcaseOnly =
-    !previewActive && product.status !== "published" && Boolean(product.catalogueVisible);
-  const isNonPublished = isDraftPreview || isShowcaseOnly;
 
   let variants: Array<typeof schema.productVariants.$inferSelect>;
   let displayProductName = product.name;
@@ -743,7 +667,7 @@ export async function getPublishedStorefrontProductBySlug(
   ]);
   variants = ownVariants;
 
-  if (isNonPublished) {
+  if (isDraftPreview) {
     const canon = resolveCanonicalPreviewModel(product);
     if (canon) {
       displayProductName = canon.displayName;
@@ -754,14 +678,7 @@ export async function getPublishedStorefrontProductBySlug(
     const candidates = await db
       .select()
       .from(schema.products)
-      .where(
-        isShowcaseOnly
-          ? and(
-              eq(schema.products.status, "draft"),
-              eq(schema.products.catalogueVisible, true)
-            )
-          : eq(schema.products.status, "draft")
-      );
+      .where(eq(schema.products.status, "draft"));
     const siblings = candidates.filter((c) => normalizeModelGroupKey(c) === groupKey);
     if (siblings.length > 1) {
       const siblingIds = siblings.map((s) => s.id);
@@ -807,15 +724,8 @@ export async function getPublishedStorefrontProductBySlug(
         }
       }
       if (product.images.length === 0) {
-        if (isShowcaseOnly) {
-          const withApprovedImg = siblings.find(
-            (s) => s.images.length > 0 && hasApprovedPublicImages(s.specs)
-          );
-          if (withApprovedImg) siblingImages = withApprovedImg.images;
-        } else {
-          const withImg = siblings.find((s) => s.images.length > 0);
-          if (withImg) siblingImages = withImg.images;
-        }
+        const withImg = siblings.find((s) => s.images.length > 0);
+        if (withImg) siblingImages = withImg.images;
       }
     }
   }
@@ -823,11 +733,7 @@ export async function getPublishedStorefrontProductBySlug(
   const sandboxBuyableDetail = isDraftPreview && isDevPreviewBuyableEnabled();
   const rawVariants = variants.map((v) => {
     const dto = toPublicVariantDto(v);
-    if (!isNonPublished) return dto;
-    if (isShowcaseOnly) {
-      // Public showcase: NEVER expose physical stock or enable online purchase.
-      return { ...dto, availableOnline: 0, inStock: false };
-    }
+    if (!isDraftPreview) return dto;
     if (sandboxBuyableDetail) {
       const sandboxAvail = Math.max(0, v.physicalStock - v.reservedStock);
       return {
@@ -840,7 +746,7 @@ export async function getPublishedStorefrontProductBySlug(
     return { ...dto, availableOnline: 0, inStock: false, previewPhysicalStock: v.physicalStock };
   });
   const publicVariants = rawVariants.map((v) => {
-    if (isNonPublished) return v;
+    if (isDraftPreview) return v;
     const promo = computePromotionForProduct({
       unitPricePaise: v.pricePaise,
       productId: product.id,
@@ -859,8 +765,8 @@ export async function getPublishedStorefrontProductBySlug(
     return v;
   });
   const ratingInfo = ratingMap.get(product.id);
-  const staticSeed = isShowcaseOnly ? undefined : getProductBySlug(slug);
-  const productPromo = isNonPublished
+  const staticSeed = getProductBySlug(slug);
+  const productPromo = isDraftPreview
     ? { effectivePricePaise: product.pricePaise, promoDiscountPaise: 0, appliedPromotion: null }
     : computePromotionForProduct({
         unitPricePaise: product.pricePaise,
@@ -916,20 +822,17 @@ export async function getPublishedStorefrontProductBySlug(
     sizeMap.set(v.sizeLabel, prev || v.inStock);
   }
 
-  const images = isShowcaseOnly
-    ? hasApprovedPublicImages(product.specs) && product.images.length > 0
+  const images =
+    product.images.length > 0
       ? product.images
-      : siblingImages
-    : product.images.length > 0
-    ? product.images
-    : siblingImages.length > 0
-    ? siblingImages
-    : isDraftPreview
-    ? (() => {
-        const ref = getDevReferenceImageUrl(product.slug, { previewActive: true });
-        return ref ? [ref] : [];
-      })()
-    : staticSeed?.gallery ?? [staticSeed?.front ?? ""].filter(Boolean);
+      : siblingImages.length > 0
+      ? siblingImages
+      : isDraftPreview
+      ? (() => {
+          const ref = getDevReferenceImageUrl(product.slug);
+          return ref ? [ref] : [];
+        })()
+      : staticSeed?.gallery ?? [staticSeed?.front ?? ""].filter(Boolean);
 
   const frontImg = images[0] || staticSeed?.front || "";
   const backImg = images[1] || staticSeed?.back || frontImg;
@@ -1022,17 +925,14 @@ export async function getPublishedStorefrontProductBySlug(
         : staticSeed?.sizes ?? [{ label: "Standard", inStock: true }],
     specs,
     theme: product.theme === "dark" ? "dark" : "light",
-    badges: isShowcaseOnly
-      ? (product.badges ?? []).includes(SHOWCASE_VIEW_ONLY_BADGE)
-        ? product.badges ?? []
-        : [SHOWCASE_VIEW_ONLY_BADGE, ...(product.badges ?? [])]
-      : isDraftPreview &&
-        !sandboxBuyableDetail &&
-        !(product.badges ?? []).includes(PREVIEW_DRAFT_BADGE)
-      ? [PREVIEW_DRAFT_BADGE, ...(product.badges ?? [])]
-      : product.badges ?? [],
+    badges:
+      isDraftPreview &&
+      !sandboxBuyableDetail &&
+      !(product.badges ?? []).includes(PREVIEW_DRAFT_BADGE)
+        ? [PREVIEW_DRAFT_BADGE, ...(product.badges ?? [])]
+        : product.badges ?? [],
     inStock:
-      (!isNonPublished || sandboxBuyableDetail) &&
+      (!isDraftPreview || sandboxBuyableDetail) &&
       publicVariants.some((v) => v.inStock),
   };
 
