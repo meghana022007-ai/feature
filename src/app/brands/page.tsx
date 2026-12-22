@@ -1,10 +1,14 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { connection } from "next/server";
 import { BrandCard } from "@/components/BrandCard";
 import { BrandFeaturedGrid } from "@/components/brands/BrandFeaturedGrid";
 import { TransitionLink } from "@/components/TransitionLink";
 import { getProductsByCategory, type Product } from "@/data/products";
 import { SITE_URL } from "@/lib/seo";
+import { listCatalogBrands } from "@/lib/server/catalog-taxonomy-service";
+import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
 export const metadata: Metadata = {
   title: "Brands | FEATHERS Badminton",
@@ -50,19 +54,91 @@ function getBrandDescription(brandName: string): string {
   );
 }
 
-export default function BrandsPage() {
-  const allProducts: Product[] = [
-    ...getProductsByCategory("racquets"),
-    ...getProductsByCategory("shoes"),
-    ...getProductsByCategory("bags"),
-    ...getProductsByCategory("accessories"),
-    ...getProductsByCategory("apparel"),
-  ];
+function toBrandSlug(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+async function BrandsContent() {
+  const isStaticExport = process.env.GITHUB_PAGES === "true";
+  let allProducts: Product[] = [];
+
+  const hiddenBrandSlugs = new Set<string>(["brand-pending"]);
+
+  if (!isStaticExport) {
+    await connection();
+    const [liveProducts, taxonomyBrands] = await Promise.all([
+      listPublishedStorefrontProducts({ allowPreview: true }).catch(() => null),
+      listCatalogBrands().catch(() => null),
+    ]);
+    if (taxonomyBrands) {
+      for (const b of taxonomyBrands) {
+        if (!b.isVisible || b.isArchived) {
+          hiddenBrandSlugs.add(toBrandSlug(b.slug || b.name));
+        }
+      }
+    }
+    if (liveProducts !== null) {
+      allProducts = liveProducts
+        .filter((p) => !hiddenBrandSlugs.has(toBrandSlug(p.brand)))
+        .map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        brand: p.brand,
+        series: p.series,
+        category:
+          p.category === "racquets" ||
+          p.category === "shoes" ||
+          p.category === "bags" ||
+          p.category === "apparel"
+            ? p.category
+            : "accessories",
+        description: p.description,
+        price: p.pricePaise / 100,
+        compareAtPrice: p.compareAtPricePaise
+          ? p.compareAtPricePaise / 100
+          : undefined,
+        front: p.images[0] ?? "",
+        back: p.images[1] ?? p.images[0] ?? "",
+        gallery: p.images,
+        colours: [],
+        sizes: [],
+        specs: {
+          weight: p.specs.weight,
+          balance: p.specs.balance,
+          flex: p.specs.flex,
+          level:
+            p.specs.level === "Beginner" ||
+            p.specs.level === "Intermediate" ||
+            p.specs.level === "Advanced" ||
+            p.specs.level === "Pro"
+              ? p.specs.level
+              : "",
+        },
+        theme: "light",
+        badges: p.badges,
+        inStock: p.inStock,
+      }));
+    }
+  }
+
+  if (isStaticExport) {
+    allProducts = [
+      ...getProductsByCategory("racquets"),
+      ...getProductsByCategory("shoes"),
+      ...getProductsByCategory("bags"),
+      ...getProductsByCategory("accessories"),
+      ...getProductsByCategory("apparel"),
+    ];
+  }
 
   const brandMap = new Map<string, { name: string; count: number }>();
 
   for (const product of allProducts) {
-    const key = product.brand.toLowerCase();
+    const key = toBrandSlug(product.brand);
     const existing = brandMap.get(key);
     if (existing) {
       existing.count += 1;
@@ -188,6 +264,7 @@ export default function BrandsPage() {
                   <div className="relative flex-1 w-full min-h-[170px] sm:min-h-[220px]">
                     <Image
                       src={heroRacket.front}
+                      unoptimized={/^https?:\/\//i.test(heroRacket.front)}
                       alt={`${heroRacket.brand} ${heroRacket.name}`}
                       fill
                       sizes="(max-width: 1024px) 44vw, 300px"
@@ -214,6 +291,7 @@ export default function BrandsPage() {
                   <div className="relative h-24 sm:h-28 w-full">
                     <Image
                       src={heroShoe.front}
+                      unoptimized={/^https?:\/\//i.test(heroShoe.front)}
                       alt={`${heroShoe.brand} ${heroShoe.name}`}
                       fill
                       sizes="(max-width: 1024px) 40vw, 240px"
@@ -234,6 +312,7 @@ export default function BrandsPage() {
                   <div className="relative h-24 sm:h-28 w-full">
                     <Image
                       src={heroBag.front}
+                      unoptimized={/^https?:\/\//i.test(heroBag.front)}
                       alt={`${heroBag.brand} ${heroBag.name}`}
                       fill
                       sizes="(max-width: 1024px) 40vw, 240px"
@@ -286,6 +365,7 @@ export default function BrandsPage() {
                   {cat.image && (
                     <Image
                       src={cat.image}
+                      unoptimized={/^https?:\/\//i.test(cat.image)}
                       alt={cat.imageAlt}
                       fill
                       sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 260px"
@@ -359,5 +439,22 @@ export default function BrandsPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function BrandsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          data-theme="light"
+          className="min-h-screen bg-white text-[#111C28] pt-[144px] sm:pt-[140px] pb-12 lg:pb-16 px-6 lg:px-10"
+        >
+          <div className="w-full max-w-[1580px] mx-auto h-64 rounded-2xl bg-[#F7F8FA] animate-pulse" />
+        </div>
+      }
+    >
+      <BrandsContent />
+    </Suspense>
   );
 }

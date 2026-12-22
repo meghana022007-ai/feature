@@ -4,7 +4,10 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { Check, Eye, GitCompareArrows, Heart, Plus, Star } from "lucide-react";
 import { PRODUCTS, Product, formatINR } from "@/data/products";
-import { FilterableProduct } from "@/lib/collectionFilter";
+import {
+  FilterableProduct,
+  mapFilterableToQuickViewProduct,
+} from "@/lib/collectionFilter";
 import { useMotionContext } from "@/providers/MotionProvider";
 import { TransitionLink } from "@/components/TransitionLink";
 import { AccessoryArtwork } from "@/components/AccessoryArtwork";
@@ -30,11 +33,11 @@ export function CompactProductCard({
   const [added, setAdded] = useState(false);
 
   const fallback = PRODUCTS.find((p) => p.slug === product.slug);
-  const priceInr = Math.round(product.pricePaise / 100);
+  const priceInr = (product.pricePaise / 100);
   const compareInr =
     product.compareAtPricePaise &&
     product.compareAtPricePaise > product.pricePaise
-      ? Math.round(product.compareAtPricePaise / 100)
+      ? (product.compareAtPricePaise / 100)
       : null;
   const discountPct = compareInr
     ? Math.round(((compareInr - priceInr) / compareInr) * 100)
@@ -118,6 +121,7 @@ export function CompactProductCard({
               alt={`${product.brand} ${product.name} (${product.specs.weight}, ${product.specs.balance})`}
               width={360}
               height={360}
+              unoptimized={/^https?:\/\//i.test(product.images[0])}
               sizes="(max-width: 640px) 44vw, 220px"
               loading="lazy"
               quality={80}
@@ -156,9 +160,10 @@ export function CompactProductCard({
             <button
               type="button"
               onClick={() =>
-                fallback
-                  ? onQuickView(fallback, product.slug)
-                  : undefined
+                onQuickView(
+                  fallback ?? mapFilterableToQuickViewProduct(product),
+                  product.slug
+                )
               }
               aria-label={`Quick view ${product.name}`}
               className="w-7 h-7 rounded-full border border-black/12 bg-white/95 text-black/75 hover:border-black hover:text-black flex items-center justify-center shadow-sm transition-colors"

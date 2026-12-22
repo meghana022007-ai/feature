@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { and, eq, inArray } from "drizzle-orm";
-import { PRODUCTS, Product, formatINR } from "@/data/products";
+import { Product, formatINR } from "@/data/products";
 import { TransitionLink } from "@/components/TransitionLink";
 import { AccessoryArtwork } from "@/components/AccessoryArtwork";
 
@@ -93,36 +93,35 @@ async function SharedWishlistContent({
   const dbMap = new Map(dbProducts.map((p) => [p.slug, p]));
   const items = slugs
     .map((slug): Product | null => {
-      const staticP = PRODUCTS.find((p) => p.slug === slug);
       const dbP = dbMap.get(slug);
-      if (!staticP && !dbP) return null;
-      if (staticP) {
-        return {
-          ...staticP,
-          price: dbP ? Math.round(dbP.pricePaise / 100) : staticP.price,
-        };
-      }
+      if (!dbP || dbP.status !== "published") return null;
       return {
-        slug: dbP!.slug,
-        name: dbP!.name,
-        brand: dbP!.brand,
-        series: dbP!.series,
-        category: "accessories",
-        price: Math.round(dbP!.pricePaise / 100),
-        front: dbP!.images[0] ?? "",
-        back: dbP!.images[1] ?? dbP!.images[0] ?? "",
-        gallery: dbP!.images,
+        slug: dbP.slug,
+        name: dbP.name,
+        brand: dbP.brand,
+        series: dbP.series,
+        category:
+          dbP.category === "racquets" ||
+          dbP.category === "shoes" ||
+          dbP.category === "bags" ||
+          dbP.category === "apparel"
+            ? dbP.category
+            : "accessories",
+        price: dbP.pricePaise / 100,
+        front: dbP.images[0] ?? "",
+        back: dbP.images[1] ?? dbP.images[0] ?? "",
+        gallery: dbP.images,
         colours: [{ name: "Standard", hex: "#111111" }],
-        sizes: [{ label: "Standard", inStock: true }],
+        sizes: [{ label: "Standard", inStock: false }],
         specs: {
-          weight: dbP!.specs.weight || "Standard",
-          balance: dbP!.specs.balance || "Standard",
-          flex: dbP!.specs.flex || "Standard",
-          level: "Intermediate",
+          weight: dbP.specs.weight || "",
+          balance: dbP.specs.balance || "",
+          flex: dbP.specs.flex || "",
+          level: "",
         },
         theme: "light",
-        badges: dbP!.badges,
-        inStock: true,
+        badges: dbP.badges,
+        inStock: false,
       };
     })
     .filter((p): p is Product => Boolean(p));

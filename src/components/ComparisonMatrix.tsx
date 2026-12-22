@@ -226,8 +226,8 @@ export function ComparisonMatrix({
         category: product.category,
         name: product.name,
         brand: product.brand,
-        price: Math.round(verifiedVariant.pricePaise / 100),
-        racketPrice: Math.round(verifiedVariant.pricePaise / 100),
+        price: (verifiedVariant.pricePaise / 100),
+        racketPrice: (verifiedVariant.pricePaise / 100),
         image: imageSrc,
         size: verifiedVariant.sizeLabel || "Standard",
         colour: verifiedVariant.colourName || "Standard",
@@ -379,11 +379,11 @@ export function ComparisonMatrix({
                   choice.colour,
                   choice.size
                 );
-                const priceInr = Math.round(variantState.unitPricePaise / 100);
+                const priceInr = (variantState.unitPricePaise / 100);
                 const compareInr =
                   product.compareAtPricePaise &&
                   product.compareAtPricePaise > variantState.unitPricePaise
-                    ? Math.round(product.compareAtPricePaise / 100)
+                    ? (product.compareAtPricePaise / 100)
                     : null;
 
                 return (
@@ -480,11 +480,11 @@ export function ComparisonMatrix({
                   choice.size
                 );
 
-                const priceInr = Math.round(variantState.unitPricePaise / 100);
+                const priceInr = (variantState.unitPricePaise / 100);
                 const compareInr =
                   product.compareAtPricePaise &&
                   product.compareAtPricePaise > variantState.unitPricePaise
-                    ? Math.round(product.compareAtPricePaise / 100)
+                    ? (product.compareAtPricePaise / 100)
                     : null;
                 const discountPct = compareInr
                   ? Math.round(((compareInr - priceInr) / compareInr) * 100)
@@ -551,6 +551,7 @@ export function ComparisonMatrix({
                           {imageSrc ? (
                             <Image
                               src={imageSrc}
+                              unoptimized={/^https?:\/\//i.test(imageSrc)}
                               alt={`${product.brand} ${product.name}`}
                               fill
                               sizes="(max-width: 640px) 210px, 280px"

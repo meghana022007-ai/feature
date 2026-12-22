@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import React, {
   useCallback,
   useEffect,
@@ -8,7 +10,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Draggable } from "gsap/Draggable";
@@ -982,20 +983,22 @@ export function HangingRail({
                               className="absolute inset-0 flex items-center justify-center p-1"
                               style={{ backfaceVisibility: "hidden" }}
                             >
-                              <Image
-                                src={views.front}
-                                alt={`${product.name} front view`}
-                                fill
-                                unoptimized
-                                sizes="(max-width: 768px) 75vw, 340px"
-                                loading="eager"
-                                draggable={false}
-                                className={`object-contain p-1 pointer-events-none ${
-                                  isDark
-                                    ? "product-shadow-dark"
-                                    : "product-shadow-light"
-                                }`}
-                              />
+                              <div className="relative w-full h-full">
+                                <Image
+                                  src={views.front}
+                                  unoptimized={/^https?:\/\//i.test(views.front)}
+                                  alt={`${product.name} front view`}
+                                  fill
+                                  sizes="(max-width: 768px) 220px, 280px"
+                                  loading="eager"
+                                  draggable={false}
+                                  className={`object-contain pointer-events-none ${
+                                    isDark
+                                      ? "product-shadow-dark"
+                                      : "product-shadow-light"
+                                  }`}
+                                />
+                              </div>
                             </div>
 
                             {/* Back Side */}
@@ -1007,20 +1010,22 @@ export function HangingRail({
                                   transform: "rotateY(180deg)",
                                 }}
                               >
-                                <Image
-                                  src={views.back}
-                                  alt={`${product.name} back view`}
-                                  fill
-                                  unoptimized
-                                  sizes="(max-width: 768px) 75vw, 340px"
-                                  loading="eager"
-                                  draggable={false}
-                                  className={`object-contain p-1 pointer-events-none ${
-                                    isDark
-                                      ? "product-shadow-dark"
-                                      : "product-shadow-light"
-                                  }`}
-                                />
+                                <div className="relative w-full h-full">
+                                  <Image
+                                    src={views.back}
+                                    unoptimized={/^https?:\/\//i.test(views.back)}
+                                    alt={`${product.name} back view`}
+                                    fill
+                                    sizes="(max-width: 768px) 220px, 280px"
+                                    loading="eager"
+                                    draggable={false}
+                                    className={`object-contain pointer-events-none ${
+                                      isDark
+                                        ? "product-shadow-dark"
+                                        : "product-shadow-light"
+                                    }`}
+                                  />
+                                </div>
                               </div>
                             )}
                           </div>

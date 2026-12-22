@@ -16,6 +16,17 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${normalized}`;
 }
 
+export function formatSeoProductName(brand: string, name: string): string {
+  const b = brand.trim();
+  const n = name.trim();
+  if (!b) return n;
+  if (!n) return b;
+  if (n.toLowerCase().startsWith(b.toLowerCase())) {
+    return n;
+  }
+  return `${b} ${n}`;
+}
+
 export function getCatalogBrands(category?: ProductCategory): string[] {
   const pool = category
     ? PRODUCTS.filter((p) => p.category === category)
@@ -285,7 +296,8 @@ function buildCompactProductMetaDescription(product: Product): string {
     return `${baseText}${suffix}`;
   }
   const clipped = baseText.slice(0, maxBase).replace(/[\s,;:-]+\S*$/, "");
-  const cleanIntro = clipped ? `${clipped}.` : `${product.brand} ${product.name}.`;
+  const displayName = formatSeoProductName(product.brand, product.name);
+  const cleanIntro = clipped ? `${clipped}.` : `${displayName}.`;
   return `${cleanIntro}${suffix}`.slice(0, 160).trim();
 }
 
@@ -293,7 +305,8 @@ export function getProductMetadata(product: Product): Metadata {
   const categoryName = CATEGORY_DISPLAY_NAMES[product.category];
   const keywordNoun = getProductKeywordNoun(product);
   const canonicalPath = `/products/${product.slug}`;
-  const title = `${product.brand} ${product.name} — ${keywordNoun} | FEATHERS`;
+  const titleName = formatSeoProductName(product.brand, product.name);
+  const title = `${titleName} — ${keywordNoun} | FEATHERS`;
   const description = buildCompactProductMetaDescription(product);
 
   const ogImg = product.front
@@ -306,8 +319,8 @@ export function getProductMetadata(product: Product): Metadata {
     keywords: Array.from(
       new Set([
         product.name,
-        `${product.brand} ${product.name}`,
-        `${product.brand} ${product.name} price`,
+        formatSeoProductName(product.brand, product.name),
+        `${formatSeoProductName(product.brand, product.name)} price`,
         `${product.brand} ${keywordNoun.toLowerCase()}`,
         product.brand,
         product.series,
@@ -332,7 +345,7 @@ export function getProductMetadata(product: Product): Metadata {
       images: [
         {
           url: ogImg,
-          alt: `${product.brand} ${product.name} ${categoryName}`,
+          alt: `${formatSeoProductName(product.brand, product.name)} ${categoryName}`,
         },
       ],
     },
@@ -434,9 +447,12 @@ export function buildProductJsonLd(params: {
     new Set([product.front, product.back, ...product.gallery].filter(Boolean))
   ).map(absoluteUrl);
   const categoryName = CATEGORY_DISPLAY_NAMES[product.category];
+  const specSummary = [product.specs.weight, product.specs.balance, product.specs.flex]
+    .filter((v): v is string => Boolean(v && v.trim()))
+    .join(", ");
   const desc =
-    product.description ??
-    `${product.brand} ${product.series} ${product.name} (${product.specs.weight}, ${product.specs.balance}, ${product.specs.flex}).`;
+    product.description?.replace(/\s+/g, " ").trim() ||
+    `${formatSeoProductName(product.brand, product.name)}${product.series ? ` (${product.series})` : ""}${specSummary ? ` — ${specSummary}` : ""}.`;
 
   const additionalProperty = [
     product.specs.weight
@@ -507,7 +523,7 @@ export function buildCollectionJsonLd(
         "@type": "ListItem",
         position: idx + 1,
         url: absoluteUrl(`/products/${p.slug}`),
-        name: `${p.brand} ${p.name}`,
+        name: formatSeoProductName(p.brand, p.name),
       })),
     },
   };

@@ -8,6 +8,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { CompareFloatingBar } from "@/components/CompareFloatingBar";
 import { CartDrawer } from "@/components/CartDrawer";
+import { CatalogPreviewBanner } from "@/components/CatalogPreviewBanner";
 import { useMotionContext } from "@/providers/MotionProvider";
 
 const GrainOverlay = dynamic(
@@ -47,6 +48,7 @@ function ChromeInner() {
       <Header />
       <CompareFloatingBar />
       <CartDrawer />
+      <CatalogPreviewBanner />
     </>
   );
 }

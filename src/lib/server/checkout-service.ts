@@ -10,6 +10,7 @@ import {
   computeAvailableOnline,
   InventoryServiceError,
 } from "./inventory-math";
+import { isDevPreviewBuyableEnabled } from "./catalog-preview";
 import {
   releaseReservation,
   reserveStock,
@@ -314,8 +315,12 @@ export async function priceCheckoutItems(params: {
       continue;
     }
 
+    const allowDraftSandbox = isDevPreviewBuyableEnabled();
+    const statusBuyable =
+      product.status === "published" ||
+      (allowDraftSandbox && product.status === "draft");
     let lineIssue: string | undefined;
-    if (product.status !== "published") {
+    if (!statusBuyable) {
       lineIssue = `${product.name} is currently unavailable for purchase.`;
       issues.push(lineIssue);
     } else if (variant.isArchived) {
@@ -331,13 +336,15 @@ export async function priceCheckoutItems(params: {
 
     const availableOnline = variant.isArchived
       ? 0
+      : product.status === "draft" && allowDraftSandbox
+      ? Math.max(0, variant.physicalStock - variant.reservedStock)
       : computeAvailableOnline(variant);
 
     const cumulativeQty = (totalQtyByVariant.get(variant.id) ?? 0) + reqItem.quantity;
     totalQtyByVariant.set(variant.id, cumulativeQty);
 
     const inStock =
-      product.status === "published" &&
+      statusBuyable &&
       !variant.isArchived &&
       availableOnline >= cumulativeQty;
 

@@ -15,7 +15,10 @@ import { TransitionLink } from "@/components/TransitionLink";
 import { AccessoryArtwork } from "@/components/AccessoryArtwork";
 import { PRODUCTS, formatINR, type Product } from "@/data/products";
 import { useMotionContext } from "@/providers/MotionProvider";
-import type { FilterableProduct } from "@/lib/collectionFilter";
+import {
+  mapFilterableToQuickViewProduct,
+  type FilterableProduct,
+} from "@/lib/collectionFilter";
 
 export interface OfferCardProps {
   product: FilterableProduct;
@@ -68,7 +71,7 @@ export function OfferCard({
     product.compareAtPricePaise &&
     product.compareAtPricePaise >
       (selectedVariant?.pricePaise ?? product.pricePaise)
-      ? Math.round(product.compareAtPricePaise / 100)
+      ? (product.compareAtPricePaise / 100)
       : null;
   const discount = compareInr
     ? Math.round(((compareInr - priceInr) / compareInr) * 100)
@@ -140,6 +143,7 @@ export function OfferCard({
             {imageSrc ? (
               <Image
                 src={imageSrc}
+                unoptimized={/^https?:\/\//i.test(imageSrc)}
                 alt={`${product.brand} ${product.name}`}
                 fill
                 sizes="(max-width: 374px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 30vw, 280px"
@@ -195,7 +199,10 @@ export function OfferCard({
           <button
             type="button"
             onClick={() =>
-              fallback ? onQuickView(fallback, product.slug) : undefined
+              onQuickView(
+                fallback ?? mapFilterableToQuickViewProduct(product),
+                product.slug
+              )
             }
             title={`Quick view ${product.name}`}
             aria-label={`Quick view ${product.name}`}

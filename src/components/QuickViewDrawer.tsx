@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
@@ -130,6 +131,7 @@ function getQuickViewSelectionPrompt(
 }
 
 export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
+  const router = useRouter();
   const {
     reducedMotion,
     addToBag,
@@ -153,6 +155,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const [buyingNow, setBuyingNow] = useState(false);
   const [added, setAdded] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -217,7 +220,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
           hsnCode: p.hsnCode,
           gstRateBps: p.gstRateBps,
           theme: p.theme,
-          badges: Array.isArray(p.badges) ? p.badges : [],
+          badges: Array.isArray(p.badges) && p.badges.length > 0 ? p.badges : product.badges,
           specs: p.specs ?? product.specs,
           images: Array.isArray(p.images) ? p.images : [],
           variants: p.variants,
@@ -343,7 +346,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
   const compared = product ? isCompared(product.slug) : false;
 
   const priceInr = activeCatalogProduct && variantResolution
-    ? Math.round(variantResolution.unitPricePaise / 100)
+    ? (variantResolution.unitPricePaise / 100)
     : product?.price ?? 0;
 
   const compareCandidatePaise = activeCatalogProduct?.compareAtPricePaise ??
@@ -352,7 +355,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
     compareCandidatePaise &&
     variantResolution &&
     compareCandidatePaise > variantResolution.unitPricePaise
-      ? Math.round(compareCandidatePaise / 100)
+      ? (compareCandidatePaise / 100)
       : null;
   const discountPct = compareAtInr
     ? Math.round(((compareAtInr - priceInr) / compareAtInr) * 100)
@@ -383,14 +386,32 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
     setActionError(null);
   };
 
-  const handleAddToBag = async () => {
+  const isDraftPreview = Boolean(
+    activeCatalogProduct?.badges.includes("PREVIEW · DRAFT") ||
+      product?.badges.includes("PREVIEW · DRAFT") ||
+      activeCatalogProduct?.variants.some(
+        (v) => typeof v.previewPhysicalStock === "number"
+      )
+  );
+  const previewPhysicalTotal = isDraftPreview
+    ? activeCatalogProduct?.variants.reduce(
+        (s, v) => s + (v.previewPhysicalStock ?? 0),
+        0
+      ) ?? 0
+    : null;
+  const canSubmitPurchase = Boolean(
+    !isDraftPreview && !isUnavailable && variantResolution?.canAddToBag
+  );
+
+  const handleAddToBag = async (redirectToCheckout = false) => {
     if (
       !product ||
       !activeCatalogProduct ||
       !variantResolution ||
       submittingRef.current ||
       submitting ||
-      isUnavailable
+      isUnavailable ||
+      isDraftPreview
     ) {
       return;
     }
@@ -407,6 +428,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
 
     submittingRef.current = true;
     setSubmitting(true);
+    if (redirectToCheckout) setBuyingNow(true);
     setActionError(null);
 
     try {
@@ -497,19 +519,25 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
         category: product.category,
         name: product.name,
         brand: product.brand,
-        price: Math.round(verifiedVariant.pricePaise / 100),
-        racketPrice: Math.round(verifiedVariant.pricePaise / 100),
+        price: (verifiedVariant.pricePaise / 100),
+        racketPrice: (verifiedVariant.pricePaise / 100),
         image: imageSrc,
         size: verifiedVariant.sizeLabel || "Standard",
         colour: verifiedVariant.colourName || "Standard",
         quantity: clampedQuantity,
       });
 
+      if (redirectToCheckout) {
+        onClose();
+        router.push("/checkout");
+        return;
+      }
       setAdded(true);
       window.setTimeout(() => setAdded(false), 2200);
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
+      setBuyingNow(false);
     }
   };
 
@@ -532,12 +560,14 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
       liveProduct.ratingAverage != null
   );
 
-  const buttonText = submitting
+  const buttonText = submitting && !buyingNow
     ? "Adding..."
     : added
     ? "Added to bag"
     : isUnavailable
     ? "Unavailable"
+    : isDraftPreview
+    ? "Preview only"
     : variantResolution?.canAddToBag
     ? "Add to bag"
     : activeCatalogProduct && variantResolution
@@ -715,7 +745,9 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                   {availability && (
                     <span
                       className={`absolute bottom-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full bg-white/95 border border-[#111C28]/10 inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                        availability.status === "low_stock"
+                        isDraftPreview
+                          ? "text-amber-700"
+                          : availability.status === "low_stock"
                           ? "text-amber-700"
                           : availability.status === "in_stock"
                           ? "text-emerald-700"
@@ -724,7 +756,9 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          availability.status === "low_stock"
+                          isDraftPreview
+                            ? "bg-amber-500"
+                            : availability.status === "low_stock"
                             ? "bg-amber-500"
                             : availability.status === "in_stock"
                             ? "bg-emerald-600"
@@ -732,7 +766,17 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                         }`}
                         aria-hidden="true"
                       />
-                      {isUnavailable ? "Unavailable" : availability.label}
+                      {isUnavailable
+                        ? "Unavailable"
+                        : isDraftPreview
+                        ? previewPhysicalTotal === 0 || previewPhysicalTotal === null
+                          ? "Out of stock"
+                          : previewPhysicalTotal === 1
+                          ? "Only 1 left"
+                          : previewPhysicalTotal === 2
+                          ? "Only 2 left"
+                          : `Stock: ${previewPhysicalTotal} units`
+                        : availability.label}
                     </span>
                   )}
 
@@ -741,8 +785,9 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                       src={galleryImages[safeActiveImgIdx]}
                       alt={`${product.brand} ${product.name}`}
                       fill
+                      unoptimized={/^https?:\/\//i.test(galleryImages[safeActiveImgIdx])}
                       sizes="420px"
-                      className="object-contain object-center"
+                      className="object-contain object-center p-3"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
@@ -775,6 +820,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                             src={src}
                             alt={`${product.name} preview ${idx + 1}`}
                             fill
+                            unoptimized={/^https?:\/\//i.test(src)}
                             sizes="56px"
                             className="object-contain object-center"
                           />
@@ -1021,21 +1067,17 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                 {/* Primary Add to Bag */}
                 <button
                   type="button"
-                  disabled={
-                    submitting ||
-                    isUnavailable ||
-                    !variantResolution?.canAddToBag
-                  }
-                  onClick={handleAddToBag}
+                  disabled={submitting || !canSubmitPurchase}
+                  onClick={() => handleAddToBag(false)}
                   className={`flex-1 h-11 px-4 rounded-xl text-[13px] font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
                     added
                       ? "bg-emerald-700 text-white"
-                      : variantResolution?.canAddToBag && !isUnavailable
+                      : canSubmitPurchase
                       ? "bg-[#162332] text-white hover:bg-[#0B131C] cursor-pointer"
                       : "bg-[#E2E8F0] text-[#475569] cursor-not-allowed"
                   }`}
                 >
-                  {submitting ? (
+                  {submitting && !buyingNow ? (
                     <>
                       <Loader2 size={15} className="animate-spin" />
                       <span>Verifying stock...</span>
@@ -1047,7 +1089,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                     </>
                   ) : (
                     <>
-                      {variantResolution?.canAddToBag && !isUnavailable && (
+                      {canSubmitPurchase && (
                         <ShoppingBag size={15} strokeWidth={1.9} />
                       )}
                       <span className="truncate">{buttonText}</span>
@@ -1056,7 +1098,24 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                 </button>
               </div>
 
-              {variantResolution?.resolvedVariant &&
+              <button
+                type="button"
+                disabled={submitting || !canSubmitPurchase}
+                onClick={() => handleAddToBag(true)}
+                className="h-9 w-full rounded-xl border border-[#111C28]/20 bg-white hover:border-[#111C28] hover:bg-[#F7F8FA] disabled:opacity-45 disabled:cursor-not-allowed text-[12.5px] font-semibold text-[#111C28] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                {buyingNow ? (
+                  <>
+                    <Loader2 size={13} className="animate-spin" />
+                    <span>Proceeding to checkout...</span>
+                  </>
+                ) : (
+                  <span>Buy now</span>
+                )}
+              </button>
+
+              {!isDraftPreview &&
+                variantResolution?.resolvedVariant &&
                 clampedQuantity >= maxAllowedQty && (
                   <p className="text-[11px] text-[#475569] text-center">
                     Maximum available quantity ({maxAllowedQty}) selected.

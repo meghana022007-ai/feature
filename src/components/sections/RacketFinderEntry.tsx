@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import {
@@ -12,7 +12,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { MOTION, assetUrl } from "@/config/site";
-import { formatINR, getProductBySlug } from "@/data/products";
+import { formatINR } from "@/data/products";
+import type { FilterableProduct } from "@/lib/collectionFilter";
 import { useMotionContext } from "@/providers/MotionProvider";
 import { TransitionLink } from "@/components/TransitionLink";
 import { SplitBlurText } from "@/components/reactbits/SplitBlurText";
@@ -21,7 +22,6 @@ interface CriterionHighlight {
   id: "level" | "style" | "budget";
   title: string;
   detail: string;
-  productSlug: string;
   Icon: React.ComponentType<{
     size?: number;
     strokeWidth?: number;
@@ -34,36 +34,81 @@ const CRITERIA: CriterionHighlight[] = [
     id: "level",
     title: "Playing Level",
     detail: "Beginner, intermediate, or tour-level control.",
-    productSlug: "arcsaber-11-pro-emerald",
     Icon: Layers,
   },
   {
     id: "style",
     title: "Playing Style",
     detail: "Power smashes, fast rallies, or all-round precision.",
-    productSlug: "astrox-100-zz-kurenai",
     Icon: Compass,
   },
   {
     id: "budget",
     title: "Budget",
     detail: "Clear options across every price range.",
-    productSlug: "nanoflare-1000-z-volt",
     Icon: Wallet,
   },
 ];
+
+interface EntryProductView {
+  slug: string;
+  brand: string;
+  name: string;
+  price: number;
+  front: string;
+  specs: {
+    weight: string;
+    balance: string;
+    flex: string;
+    level: string;
+  };
+}
 
 export function RacketFinderEntry() {
   const { reducedMotion, isCompared, toggleCompare } = useMotionContext();
   const [activeCriterion, setActiveCriterion] =
     useState<CriterionHighlight["id"]>("style");
+  const [liveRacquets, setLiveRacquets] = useState<EntryProductView[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/products?category=racquets", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !Array.isArray(json?.products)) return;
+        const withImg = (json.products as FilterableProduct[]).filter(
+          (p) => p.category === "racquets" && Boolean(p.images[0])
+        );
+        const pool = withImg.length >= 3 ? withImg : (json.products as FilterableProduct[]);
+        const mapped = pool.slice(0, 3).map((p) => ({
+          slug: p.slug,
+          brand: p.brand,
+          name: p.name,
+          price: p.pricePaise / 100,
+          front: p.images[0] ?? "",
+          specs: {
+            weight: p.specs.weight || "",
+            balance: p.specs.balance || "",
+            flex: p.specs.flex || "",
+            level: p.specs.level || "",
+          },
+        }));
+        setLiveRacquets(mapped);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const rackets = useMemo(() => {
-    return CRITERIA.map((c) => ({
+    return CRITERIA.map((c, idx) => ({
       criterion: c,
-      product: getProductBySlug(c.productSlug),
-    })).filter((entry) => Boolean(entry.product));
-  }, []);
+      product: liveRacquets[idx],
+    })).filter((entry): entry is { criterion: CriterionHighlight; product: EntryProductView } =>
+      Boolean(entry.product)
+    );
+  }, [liveRacquets]);
 
   const activeEntry =
     rackets.find((r) => r.criterion.id === activeCriterion) ?? rackets[0];
@@ -263,6 +308,7 @@ export function RacketFinderEntry() {
                     <div className="relative h-[290px] sm:h-[355px] lg:h-[390px] w-[190px] sm:w-[235px] flex items-center justify-center">
                       <Image
                         src={assetUrl(product.front)}
+                        unoptimized={/^https?:\/\//i.test(assetUrl(product.front))}
                         alt={`${product.brand} ${product.name} badminton racket`}
                         width={360}
                         height={460}

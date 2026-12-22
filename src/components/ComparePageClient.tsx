@@ -396,7 +396,9 @@ export function ComparePageClient() {
             compareSlugs={activeSlugs}
             items={activeItems}
             unavailableSlugs={unavailableSlugs}
-            catalogProducts={PRODUCTS}
+            catalogProducts={
+              process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? PRODUCTS : []
+            }
             catalogStatus={compareCatalogStatus}
             onRetryCatalog={() => {
               void ensureCompareCatalog(true);
@@ -492,6 +494,7 @@ export function ComparePageClient() {
                               alt={cand.name}
                               width={42}
                               height={42}
+                              unoptimized={/^https?:\/\//i.test(thumb)}
                               className="max-h-full max-w-full object-contain"
                             />
                           ) : null}
@@ -504,7 +507,7 @@ export function ComparePageClient() {
                             {cand.name}
                           </span>
                           <span className="text-[12px] text-[#475569] tabular-nums">
-                            {formatINR(Math.round(cand.pricePaise / 100))} ·{" "}
+                            {formatINR((cand.pricePaise / 100))} ·{" "}
                             {stock.label}
                           </span>
                         </div>

@@ -13,6 +13,7 @@ import type {
   VariantWithProduct,
 } from "@/lib/api/types";
 import { queueNotification } from "@/lib/notifications";
+import { isDevPreviewBuyableEnabled } from "@/lib/server/catalog-preview";
 import {
   assertStockInvariants,
   computeAvailableOnline,
@@ -1306,6 +1307,7 @@ export async function seedVariantInitialStockTx(
     actorUserId: string | null;
     referenceId?: string;
     note: string;
+    fieldAffected?: "physical_stock" | "online_allocation";
   }
 ): Promise<void> {
   if (params.initialQty <= 0) return;
@@ -1314,7 +1316,7 @@ export async function seedVariantInitialStockTx(
     delta: params.initialQty,
     previousQty: 0,
     newQty: params.initialQty,
-    fieldAffected: "online_allocation",
+    fieldAffected: params.fieldAffected ?? "online_allocation",
     reason: "initial_seed",
     referenceId: params.referenceId ?? null,
     actorUserId: params.actorUserId,
@@ -1556,20 +1558,31 @@ export async function reserveStock(
         );
       }
 
+      const allowDraftSandboxRes =
+        meta.productStatus === "draft" && isDevPreviewBuyableEnabled();
+
       const [updated] = await tx
         .update(schema.productVariants)
         .set({
           reservedStock: sql`${schema.productVariants.reservedStock} + ${item.quantity}`,
-          inStock: sql`(${schema.productVariants.onlineAllocation} - ${schema.productVariants.safetyBuffer} - (${schema.productVariants.reservedStock} + ${item.quantity})) > 0`,
+          inStock: allowDraftSandboxRes
+            ? sql`(${schema.productVariants.physicalStock} - (${schema.productVariants.reservedStock} + ${item.quantity})) > 0`
+            : sql`(${schema.productVariants.onlineAllocation} - ${schema.productVariants.safetyBuffer} - (${schema.productVariants.reservedStock} + ${item.quantity})) > 0`,
           updatedAt: now,
         })
         .where(
-          and(
-            eq(schema.productVariants.id, item.variantId),
-            eq(schema.productVariants.isArchived, false),
-            sql`(${schema.productVariants.onlineAllocation} - ${schema.productVariants.safetyBuffer} - ${schema.productVariants.reservedStock}) >= ${item.quantity}`,
-            sql`(${schema.productVariants.reservedStock} + ${item.quantity}) <= ${schema.productVariants.onlineAllocation}`
-          )
+          allowDraftSandboxRes
+            ? and(
+                eq(schema.productVariants.id, item.variantId),
+                eq(schema.productVariants.isArchived, false),
+                sql`(${schema.productVariants.physicalStock} - ${schema.productVariants.reservedStock}) >= ${item.quantity}`
+              )
+            : and(
+                eq(schema.productVariants.id, item.variantId),
+                eq(schema.productVariants.isArchived, false),
+                sql`(${schema.productVariants.onlineAllocation} - ${schema.productVariants.safetyBuffer} - ${schema.productVariants.reservedStock}) >= ${item.quantity}`,
+                sql`(${schema.productVariants.reservedStock} + ${item.quantity}) <= ${schema.productVariants.onlineAllocation}`
+              )
         )
         .returning();
 

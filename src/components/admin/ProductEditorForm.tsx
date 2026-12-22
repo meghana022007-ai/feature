@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFieldArray, useForm, useWatch, type Resolver } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import {
   ArrowDown,
@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { getAdminApiClient } from "@/lib/api/client";
 import type { Product } from "@/lib/api/types";
-import { formatInr } from "@/lib/format";
+import { formatInr, rupeesToPaise } from "@/lib/format";
 import { useAdminAuth } from "@/components/admin/AdminProviders";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { useAdminToast } from "@/components/admin/ToastProvider";
@@ -119,8 +119,10 @@ export function ProductEditorForm({ product }: { product?: Product }) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const [defaultSkuSeed] = useState(() => Date.now().toString());
   const form = useForm<ProductFormValues>({
-    resolver: zodResolver(ProductFormSchema) as unknown as Resolver<ProductFormValues>,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(ProductFormSchema) as any,
     defaultValues: {
       name: product?.name ?? "",
       brand: product?.brand ?? "Yonex",
@@ -146,19 +148,19 @@ export function ProductEditorForm({ product }: { product?: Product }) {
               barcode: v.barcode,
               colour: v.colour,
               sizeOrSpec: v.sizeOrSpec,
-              priceRs: Math.round(v.pricePaise / 100),
+              priceRs: (v.pricePaise / 100),
               compareAtRs: v.compareAtPricePaise
-                ? Math.round(v.compareAtPricePaise / 100)
+                ? (v.compareAtPricePaise / 100)
                 : 0,
-              costPriceRs: Math.round(v.costPricePaise / 100),
+              costPriceRs: (v.costPricePaise / 100),
               stockQty: v.stockQty,
               lowStockThreshold: v.lowStockThreshold,
               isArchived: Boolean(v.isArchived),
             }))
           : [
               {
-                sku: `FB-NEW-${Date.now().toString().slice(-4)}`,
-                barcode: `890${Date.now().toString().slice(-10)}`,
+                sku: `FB-NEW-${defaultSkuSeed.slice(-4)}`,
+                barcode: `890${defaultSkuSeed.slice(-10)}`,
                 colour: "Black",
                 sizeOrSpec: "4U G5",
                 priceRs: 8990,
@@ -299,12 +301,12 @@ export function ProductEditorForm({ product }: { product?: Product }) {
           optionSummary: `${v.colour} / ${v.sizeOrSpec}`,
           colour: v.colour,
           sizeOrSpec: v.sizeOrSpec,
-          pricePaise: Math.round(v.priceRs * 100),
+          pricePaise: rupeesToPaise(v.priceRs),
           compareAtPricePaise:
             v.compareAtRs && v.compareAtRs > 0
-              ? Math.round(v.compareAtRs * 100)
+              ? rupeesToPaise(v.compareAtRs)
               : null,
-          costPricePaise: Math.round(v.costPriceRs * 100),
+          costPricePaise: rupeesToPaise(v.costPriceRs),
           stockQty: v.stockQty,
           lowStockThreshold: v.lowStockThreshold,
           isArchived: Boolean(v.isArchived),
@@ -328,12 +330,11 @@ export function ProductEditorForm({ product }: { product?: Product }) {
   const canEditPrices = Boolean(permissions?.canEditPrices);
   const canSeeCost = Boolean(permissions?.canViewCostAndProfit);
 
-  const watchedVariants = watched.variants ?? [];
   const previewMinPriceRs =
-    watchedVariants.length > 0
-      ? Math.min(...watchedVariants.map((v) => Number(v.priceRs) || 0))
+    (watched.variants?.length ?? 0) > 0
+      ? Math.min(...(watched.variants ?? []).map((v) => Number(v.priceRs) || 0))
       : 0;
-  const previewTotalStock = watchedVariants.reduce(
+  const previewTotalStock = (watched.variants ?? []).reduce(
     (s, v) => s + (Number(v.stockQty) || 0),
     0
   );

@@ -131,6 +131,7 @@ export function CompareFloatingBar() {
                           {thumb ? (
                             <Image
                               src={thumb}
+                              unoptimized={/^https?:\/\//i.test(thumb)}
                               alt={name}
                               width={24}
                               height={24}
@@ -219,7 +220,9 @@ export function CompareFloatingBar() {
         items={compareItems}
         compareSlugs={compareSlugs}
         unavailableSlugs={unavailableCompareSlugs}
-        catalogProducts={PRODUCTS}
+        catalogProducts={
+          process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? PRODUCTS : []
+        }
         catalogStatus={compareCatalogStatus}
         onRetryCatalog={() => {
           void ensureCompareCatalog(true);

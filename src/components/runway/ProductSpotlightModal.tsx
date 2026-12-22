@@ -152,10 +152,17 @@ export function ProductSpotlightModal({
     hotspots.find((h) => h.id === activeHotspotId) ?? hotspots[0];
   const selectedSizeObj =
     product.sizes.find((s) => s.label === initialSize) ?? product.sizes[0];
+  const isDraftPreview = product.badges.includes("PREVIEW · DRAFT");
   const isVariantAvailable =
-    product.inStock && (selectedSizeObj ? selectedSizeObj.inStock : true);
+    !isDraftPreview &&
+    product.inStock &&
+    (selectedSizeObj ? selectedSizeObj.inStock : true);
 
   const handleAdd = () => {
+    if (isDraftPreview) {
+      setValidationError("Draft preview items are not purchasable.");
+      return;
+    }
     if (!selectedSizeObj || !selectedSizeObj.inStock) {
       setValidationError("Please select an available variant.");
       return;
@@ -293,6 +300,7 @@ export function ProductSpotlightModal({
                       <Image
                         key={`${product.slug}:${initialColourIdx}:${activeImage}`}
                         src={activeImage}
+                        unoptimized={/^https?:\/\//i.test(activeImage)}
                         alt={product.name}
                         width={520}
                         height={520}
