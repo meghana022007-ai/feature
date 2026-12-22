@@ -184,7 +184,9 @@ function uniqueStrings(arr: string[]): string[] {
 }
 
 export function isPreviewDraftProduct(p: FilterableProduct): boolean {
-  return p.badges.includes("PREVIEW · DRAFT");
+  return (
+    p.badges.includes("PREVIEW · DRAFT") || p.badges.includes("IN-STORE ONLY")
+  );
 }
 
 /**
@@ -193,7 +195,10 @@ export function isPreviewDraftProduct(p: FilterableProduct): boolean {
  * "In Stock Only" filter matches displayed preview quantities without enabling purchases.
  */
 export function hasDisplayableStock(p: FilterableProduct): boolean {
-  if (isPreviewDraftProduct(p)) {
+  if (p.badges.includes("IN-STORE ONLY")) {
+    return false;
+  }
+  if (p.badges.includes("PREVIEW · DRAFT")) {
     return p.variants.some((v) => (v.previewPhysicalStock ?? 0) > 0);
   }
   return p.inStock;

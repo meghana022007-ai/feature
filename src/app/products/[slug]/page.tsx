@@ -11,7 +11,10 @@ import {
   CATEGORY_DISPLAY_NAMES,
   getProductMetadata,
 } from "@/lib/seo";
-import { PREVIEW_DRAFT_BADGE } from "@/lib/server/catalog-preview";
+import {
+  PREVIEW_DRAFT_BADGE,
+  SHOWCASE_VIEW_ONLY_BADGE,
+} from "@/lib/server/catalog-preview";
 import {
   getPublishedStorefrontProductBySlug,
   listPublishedStorefrontProducts,
@@ -108,7 +111,10 @@ export async function generateMetadata({
   if (dbRes?.liveMeta.seoDescription) {
     baseMeta.description = dbRes.liveMeta.seoDescription;
   }
-  if (resolved.badges.includes(PREVIEW_DRAFT_BADGE)) {
+  if (
+    resolved.badges.includes(PREVIEW_DRAFT_BADGE) ||
+    resolved.badges.includes(SHOWCASE_VIEW_ONLY_BADGE)
+  ) {
     baseMeta.robots = { index: false, follow: false };
   }
   return baseMeta;
