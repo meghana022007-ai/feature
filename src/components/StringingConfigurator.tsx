@@ -440,6 +440,7 @@ export function StringingConfigurator({
                         ) : str.image ? (
                           <Image
                             src={str.image}
+                            unoptimized={/^https?:\/\//i.test(str.image)}
                             alt={`${str.brand} ${str.name}`}
                             width={40}
                             height={40}

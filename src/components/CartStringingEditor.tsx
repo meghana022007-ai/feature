@@ -90,7 +90,7 @@ export function CartStringingEditor({
     apiData?.strings.find((s) => s.slug === stringSlug && s.inStock) ?? null;
   const serviceChargeInr =
     typeof apiData?.serviceChargePaise === "number"
-      ? Math.round(apiData.serviceChargePaise / 100)
+      ? (apiData.serviceChargePaise / 100)
       : null;
 
   const canSaveCustom =
@@ -103,7 +103,7 @@ export function CartStringingEditor({
   const nextUnitPrice =
     mode === "custom" && canSaveCustom && selectedString && serviceChargeInr !== null
       ? baseRacketPrice +
-        Math.round(selectedString.pricePaise / 100) +
+        (selectedString.pricePaise / 100) +
         serviceChargeInr
       : baseRacketPrice;
 
@@ -129,7 +129,7 @@ export function CartStringingEditor({
         stringSku: selectedString.sku,
         stringName: selectedString.name,
         stringGauge: selectedString.thickness,
-        stringPrice: Math.round(selectedString.pricePaise / 100),
+        stringPrice: (selectedString.pricePaise / 100),
         tensionLbs,
         serviceCharge: serviceChargeInr,
       },
@@ -209,7 +209,7 @@ export function CartStringingEditor({
                       disabled={!s.inStock || s.availableOnline < item.quantity}
                     >
                       {s.name} ({s.thickness}) —{" "}
-                      {formatINR(Math.round(s.pricePaise / 100))}
+                      {formatINR((s.pricePaise / 100))}
                       {!s.inStock
                         ? " (Out of stock)"
                         : s.availableOnline < item.quantity
