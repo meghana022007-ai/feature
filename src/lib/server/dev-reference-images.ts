@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   isCatalogPreviewAllowedInEnv,
   isEnvDevCataloguePreviewFlagSet,
+  isVercelPreviewCatalogueEnabled,
   isVercelProductionEnv,
 } from "@/lib/server/catalog-preview";
 
@@ -59,7 +60,11 @@ export function getDevReferenceEntry(
 ): DevRefEntry | null {
   if (isVercelProductionEnv()) return null;
   if (!isCatalogPreviewAllowedInEnv()) return null;
-  if (!isEnvDevCataloguePreviewFlagSet() && options?.previewActive !== true) {
+  if (
+    !isEnvDevCataloguePreviewFlagSet() &&
+    !isVercelPreviewCatalogueEnabled() &&
+    options?.previewActive !== true
+  ) {
     return null;
   }
   try {

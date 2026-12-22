@@ -15,12 +15,14 @@ export function isVercelPreviewEnv(): boolean {
 }
 
 /**
- * Explicitly opt-in gate for authenticated catalogue preview on a protected
- * Vercel Preview deployment running with NODE_ENV=production.
+ * Explicitly opt-in gate for displaying the Neon development draft catalogue
+ * directly on the Vercel-Authentication-protected Preview deployment
+ * (which runs with NODE_ENV=production).
+ *
  * Requires ALL of:
  *   - NOT GitHub Pages static export
  *   - VERCEL_ENV === "preview" (NEVER "production")
- *   - NEON_BRANCH !== "production"
+ *   - NEON_BRANCH !== "production" (never point preview at production DB)
  *   - FEATHERS_VERCEL_PREVIEW_CATALOGUE === "true"
  */
 export function isVercelPreviewCatalogueEnabled(): boolean {
@@ -33,7 +35,7 @@ export function isVercelPreviewCatalogueEnabled(): boolean {
 /**
  * Hard environment guard: draft catalogue preview is allowed ONLY in:
  *   1. Local non-production (NODE_ENV !== "production"), OR
- *   2. Explicitly opted-in protected Vercel Preview (VERCEL_ENV === "preview").
+ *   2. Explicitly opted-in Vercel-Authentication-protected Preview (VERCEL_ENV === "preview").
  * ALWAYS false in production deployments, VERCEL_ENV === "production", and GitHub Pages.
  */
 export function isCatalogPreviewAllowedInEnv(): boolean {
@@ -138,11 +140,16 @@ export type CatalogPreviewMode = "env" | "admin" | null;
 
 /**
  * Resolves active preview mode for Server Components (fail-closed).
- * On Vercel Preview, requires BOTH the HttpOnly preview cookie AND a live
- * DB-backed admin session with canManageProducts permission.
+ * - On protected Vercel Preview with FEATHERS_VERCEL_PREVIEW_CATALOGUE=true (and
+ *   NEON_BRANCH !== "production"), returns "env" so team members behind Vercel
+ *   Authentication can inspect the real non-purchasable draft catalogue directly.
+ * - On local loopback dev with FEATHERS_DEV_CATALOGUE_PREVIEW=true, returns "env".
+ * - Otherwise requires BOTH the HttpOnly preview cookie AND a live admin session.
+ * - ALWAYS returns null on Vercel Production, generic production, and GitHub Pages.
  */
 export async function getCatalogPreviewMode(): Promise<CatalogPreviewMode> {
   if (!isCatalogPreviewAllowedInEnv()) return null;
+  if (isVercelPreviewCatalogueEnabled()) return "env";
   if (await isEnvLoopbackPreviewActiveSsr()) return "env";
   try {
     const store = await cookies();
@@ -155,13 +162,13 @@ export async function getCatalogPreviewMode(): Promise<CatalogPreviewMode> {
 
 /**
  * Resolves active preview mode for Route Handlers (fail-closed).
- * On Vercel Preview, requires BOTH the HttpOnly preview cookie AND a live
- * DB-backed admin session with canManageProducts permission.
+ * Identical rules to getCatalogPreviewMode(); always non-purchasable & noindex.
  */
 export async function getCatalogPreviewModeForRequest(
   request: NextRequest
 ): Promise<CatalogPreviewMode> {
   if (!isCatalogPreviewAllowedInEnv()) return null;
+  if (isVercelPreviewCatalogueEnabled()) return "env";
   if (isEnvLoopbackPreviewActiveRequest(request)) return "env";
   if (request.cookies.get(CATALOG_PREVIEW_COOKIE)?.value !== "1") return null;
   return (await hasAuthorizedPreviewSession()) ? "admin" : null;
