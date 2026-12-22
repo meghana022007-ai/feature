@@ -185,7 +185,9 @@ export function CourtKitBuilderClient() {
       ? requestedModeParam
       : null;
 
-  const [pool, setPool] = useState<FilterableProduct[]>(STATIC_ALL);
+  const [pool, setPool] = useState<FilterableProduct[]>(
+    process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? STATIC_ALL : []
+  );
   const [liveSynced, setLiveSynced] = useState(false);
   const [catalogLoadError, setCatalogLoadError] = useState<string | null>(null);
 
@@ -198,10 +200,12 @@ export function CourtKitBuilderClient() {
     () => new Set(["racquets"])
   );
   const [kitItems, setKitItems] = useState<KitBuilderItem[]>(() =>
-    requestedMode ? buildStarterKit(STATIC_ALL, requestedMode).items : []
+    process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" && requestedMode
+      ? buildStarterKit(STATIC_ALL, requestedMode).items
+      : []
   );
   const [kitInitialized, setKitInitialized] = useState(() =>
-    Boolean(requestedMode)
+    process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? Boolean(requestedMode) : false
   );
 
   const [prefs, setPrefs] = useState<KitPlayerPreferences>({

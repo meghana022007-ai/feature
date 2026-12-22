@@ -135,13 +135,16 @@ export function StudioClient() {
 
   const searchParams = useSearchParams();
   const initialProductParam = searchParams.get("product");
+  const isStaticExport = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
   const validInitialSlug =
     initialProductParam &&
-    STATIC_CATALOG.some((p) => p.slug === initialProductParam)
+    (!isStaticExport || STATIC_CATALOG.some((p) => p.slug === initialProductParam))
       ? initialProductParam
       : null;
 
-  const [catalog, setCatalog] = useState<FilterableProduct[]>(STATIC_CATALOG);
+  const [catalog, setCatalog] = useState<FilterableProduct[]>(
+    isStaticExport ? STATIC_CATALOG : []
+  );
   const [liveSynced, setLiveSynced] = useState(false);
   const [catalogError, setCatalogError] = useState<string | null>(null);
 
@@ -149,7 +152,7 @@ export function StudioClient() {
     validInitialSlug ? "workspace" : "intro"
   );
   const [selectedSlug, setSelectedSlug] = useState<string>(
-    validInitialSlug ?? STATIC_CATALOG[0]?.slug ?? "astrox-100-zz-kurenai"
+    validInitialSlug ?? (isStaticExport ? STATIC_CATALOG[0]?.slug ?? "" : "")
   );
 
   // Discovery filter controls

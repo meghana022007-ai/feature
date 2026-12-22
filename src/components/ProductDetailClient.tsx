@@ -27,7 +27,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { PRODUCTS, Product, formatINR } from "@/data/products";
+import { Product, formatINR } from "@/data/products";
 import { useMotionContext } from "@/providers/MotionProvider";
 import { TransitionLink } from "@/components/TransitionLink";
 import { ProductGallery } from "@/components/ProductGallery";
@@ -35,7 +35,6 @@ import { CollectionProductCard } from "@/components/CollectionProductCard";
 import { QuickViewDrawer } from "@/components/QuickViewDrawer";
 import {
   FilterableProduct,
-  mapStaticProductToFilterable,
   SHOE_UK_TO_CM,
 } from "@/lib/collectionFilter";
 import { ProductSizeOptionState } from "@/lib/shoeFitFinder";
@@ -53,10 +52,6 @@ import {
 } from "@/components/ProductDetailsTabs";
 import { ProductReviewsSection } from "@/components/ProductReviewsSection";
 import type { ProductReviewSummary } from "@/lib/reviews";
-
-const STATIC_POOL: FilterableProduct[] = PRODUCTS.map(
-  mapStaticProductToFilterable
-);
 
 function getBreadcrumbCategory(product: Product): {
   label: string;
@@ -93,7 +88,15 @@ function getConciseIntro(fullDescription: string): string {
   return match ? match[0].trim() : clean;
 }
 
-export function ProductDetailClient({ product }: { product: Product }) {
+export function ProductDetailClient({
+  product,
+  relatedProducts: initialRelatedProducts = [],
+  liveAvailableSlugs = null,
+}: {
+  product: Product;
+  relatedProducts?: FilterableProduct[];
+  liveAvailableSlugs?: string[] | null;
+}) {
   const router = useRouter();
   const {
     addToBag,
@@ -742,28 +745,28 @@ export function ProductDetailClient({ product }: { product: Product }) {
     return items.slice(0, 3);
   }, [product, selectedColour, selectedSize]);
 
-  // Same-category alternative recommendations only (up to 4 cards per row, zero unrelated mixing)
+  // Same-category alternative recommendations strictly from live database catalogue
   const relatedProducts = useMemo(() => {
-    const sameCat = STATIC_POOL.filter(
-      (p) => p.category === product.category && p.slug !== product.slug
-    );
-    if (product.category === "racquets") {
-      return [...sameCat]
-        .sort((a, b) => {
-          const score = (p: FilterableProduct) =>
-            (p.specs.playStyle === product.specs.playStyle ? 2 : 0) +
-            (p.specs.balance === product.specs.balance ? 1 : 0);
-          return score(b) - score(a);
-        })
-        .slice(0, 4);
-    }
-    return sameCat.slice(0, 4);
-  }, [product.category, product.slug, product.specs.balance, product.specs.playStyle]);
+    return initialRelatedProducts.filter((p) => p.slug !== product.slug).slice(0, 4);
+  }, [initialRelatedProducts, product.slug]);
+
+  const liveSlugSet = useMemo(
+    () => (liveAvailableSlugs ? new Set(liveAvailableSlugs) : null),
+    [liveAvailableSlugs]
+  );
+
+  const fallbackSpecLine = [
+    product.specs.weight,
+    product.specs.balance,
+    product.specs.flex,
+  ]
+    .filter((v) => Boolean(v && v.trim()))
+    .join(" · ");
 
   const productDescription =
     product.description ||
     liveMeta?.description?.trim() ||
-    `${product.brand} ${product.series} ${product.name} (${product.specs.weight} · ${product.specs.balance} · ${product.specs.flex}), suited for ${product.specs.level.toLowerCase()} play.`;
+    `${product.name}${fallbackSpecLine ? ` (${fallbackSpecLine})` : ""}${product.specs.level ? `, suited for ${product.specs.level.toLowerCase()} play` : ""}.`;
 
   const conciseIntro = useMemo(
     () => getConciseIntro(productDescription),
@@ -1088,6 +1091,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     const disabled = !s.existsInColour || !s.inStock;
                     const statusHint = !s.existsInColour
                       ? "Unavailable in selected colour"
+                      : isDraftPreview
+                      ? "Draft preview (non-purchasable)"
                       : !s.inStock
                       ? "Out of stock"
                       : "In stock";
@@ -1415,7 +1420,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
       )}
 
       {/* 7. Recently Viewed */}
-      <RecentlyViewedSection excludeSlug={product.slug} />
+      <RecentlyViewedSection
+        excludeSlug={product.slug}
+        liveAvailableSlugs={liveSlugSet}
+      />
 
       {/* Compact Sticky Mobile Purchase Bar (Shown only after scrolling past CTA, hidden when modals or compare bar are open) */}
       {showStickyMobileBar && !anyModalOpen && compareSlugs.length === 0 && (
@@ -1535,7 +1543,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
                           : "bg-[#F2F4F7] border-[#111C28]/10 text-[#94A3B8] line-through"
                       }`}
                     >
-                      {s.label} · {s.inStock ? "In stock" : "Out of stock"}
+                      {s.label} ·{" "}
+                      {isDraftPreview
+                        ? "Preview only"
+                        : s.inStock
+                        ? "In stock"
+                        : "Out of stock"}
                     </span>
                   ))}
                 </div>

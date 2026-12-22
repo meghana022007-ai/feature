@@ -12,20 +12,67 @@ import {
   getProductMetadata,
 } from "@/lib/seo";
 import { PREVIEW_DRAFT_BADGE } from "@/lib/server/catalog-preview";
-import { getPublishedStorefrontProductBySlug } from "@/lib/server/storefront-products";
+import {
+  getPublishedStorefrontProductBySlug,
+  listPublishedStorefrontProducts,
+} from "@/lib/server/storefront-products";
+import type { FilterableProduct } from "@/lib/collectionFilter";
+import { mapStaticProductToFilterable } from "@/lib/collectionFilter";
 
 const IS_STATIC_EXPORT = process.env.GITHUB_PAGES === "true";
 
-async function resolveProductForPage(slug: string) {
+async function resolveProductAndRelated(slug: string): Promise<{
+  product: ReturnType<typeof getProductBySlug> | null;
+  relatedProducts: FilterableProduct[];
+  liveAvailableSlugs: string[] | null;
+}> {
   if (IS_STATIC_EXPORT) {
-    return getProductBySlug(slug) ?? null;
+    const prod = getProductBySlug(slug) ?? null;
+    const pool = PRODUCTS.map(mapStaticProductToFilterable);
+    return {
+      product: prod,
+      relatedProducts: prod
+        ? pool.filter((p) => p.category === prod.category && p.slug !== prod.slug).slice(0, 4)
+        : [],
+      liveAvailableSlugs: null,
+    };
   }
-  const dbRes = await getPublishedStorefrontProductBySlug(slug, { allowPreview: true });
-  return dbRes?.product ?? null;
+  const [dbRes, livePool] = await Promise.all([
+    getPublishedStorefrontProductBySlug(slug, { allowPreview: true }),
+    listPublishedStorefrontProducts({ allowPreview: true }).catch(() => []),
+  ]);
+  const product = dbRes?.product ?? null;
+  if (!product) {
+    return { product: null, relatedProducts: [], liveAvailableSlugs: [] };
+  }
+  const sameCat = livePool.filter(
+    (p) => p.category === product.category && p.slug !== product.slug
+  );
+  const relatedProducts =
+    product.category === "racquets"
+      ? [...sameCat]
+          .sort((a, b) => {
+            const score = (p: FilterableProduct) =>
+              (p.specs.playStyle === product.specs.playStyle ? 2 : 0) +
+              (p.specs.balance === product.specs.balance ? 1 : 0);
+            return score(b) - score(a);
+          })
+          .slice(0, 4)
+      : sameCat.slice(0, 4);
+
+  return {
+    product,
+    relatedProducts,
+    liveAvailableSlugs: livePool.map((p) => p.slug),
+  };
 }
 
 export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+  // Next.js 16 Cache Components requires at least one entry; in DB mode a sentinel
+  // avoids baking static demo product pages into the production build.
+  return IS_STATIC_EXPORT
+    ? PRODUCTS.map((p) => ({ slug: p.slug }))
+    : [{ slug: "__catalogue-shell" }];
 }
 
 export async function generateMetadata({
@@ -34,11 +81,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const staticFallback = getProductBySlug(slug);
-  if (
-    IS_STATIC_EXPORT ||
-    (!process.env.DATABASE_URL && process.env.NODE_ENV === "production")
-  ) {
+  if (IS_STATIC_EXPORT) {
+    const staticFallback = getProductBySlug(slug);
     if (!staticFallback) {
       return {
         title: "Product Not Found | FEATHERS BADMINTON",
@@ -79,7 +123,8 @@ async function ProductContent({
     await connection();
   }
   const { slug } = await params;
-  const product = await resolveProductForPage(slug);
+  const { product, relatedProducts, liveAvailableSlugs } =
+    await resolveProductAndRelated(slug);
   if (!product) {
     notFound();
   }
@@ -97,7 +142,11 @@ async function ProductContent({
           buildProductJsonLd({ product }),
         ]}
       />
-      <ProductDetailClient product={product} />
+      <ProductDetailClient
+        product={product}
+        relatedProducts={relatedProducts}
+        liveAvailableSlugs={liveAvailableSlugs}
+      />
     </>
   );
 }

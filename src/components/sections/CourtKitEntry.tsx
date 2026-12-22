@@ -2,12 +2,10 @@
 
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import { ArrowRight, Check, ShoppingBag, Sliders, Wallet } from "lucide-react";
+import { ArrowRight, Check, Layers, ShoppingBag, Sliders, Wallet } from "lucide-react";
 import { assetUrl } from "@/config/site";
-import { getProductBySlug } from "@/data/products";
 import { KitMode } from "@/lib/courtKitBuilder";
 import { TransitionLink } from "@/components/TransitionLink";
-import { AccessoryArtwork } from "@/components/AccessoryArtwork";
 
 interface KitModeOption {
   id: KitMode;
@@ -54,7 +52,6 @@ const KIT_HIGHLIGHTS = [
 export function CourtKitEntry() {
   const [selectedMode, setSelectedMode] = useState<KitMode>("tournament");
 
-  const stringProduct = useMemo(() => getProductBySlug("bg80-power-string"), []);
   const activeOption =
     KIT_MODE_OPTIONS.find((opt) => opt.id === selectedMode) ?? KIT_MODE_OPTIONS[1];
 
@@ -227,6 +224,7 @@ export function CourtKitEntry() {
                     <div className="w-full flex-1 flex items-center justify-center overflow-hidden">
                       <Image
                         src={assetUrl(piece.src)}
+                        unoptimized={/^https?:\/\//i.test(assetUrl(piece.src))}
                         alt={piece.alt}
                         width={200}
                         height={200}
@@ -245,12 +243,9 @@ export function CourtKitEntry() {
                 {/* Strings Tile using authentic AccessoryArtwork */}
                 <div className="rounded-2xl bg-white border border-black/8 p-3 flex flex-col items-center justify-between h-[124px] sm:h-[138px]">
                   <div className="w-full flex-1 flex items-center justify-center text-[#162332] overflow-hidden">
-                    {stringProduct ? (
-                      <AccessoryArtwork
-                        product={stringProduct}
-                        className="max-h-[78px] sm:max-h-[88px] w-auto"
-                      />
-                    ) : null}
+                    <div className="w-12 h-12 rounded-2xl bg-[#F2F4F7] border border-[#111C28]/10 flex items-center justify-center">
+                      <Layers size={22} strokeWidth={1.6} className="text-[#162332]" />
+                    </div>
                   </div>
                   <span className="text-[11px] font-semibold text-[#111C28] pt-1.5">
                     Strings

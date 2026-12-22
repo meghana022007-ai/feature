@@ -386,17 +386,23 @@ export function ProductDetailsTabs({
                     for {product.specs.level.toLowerCase()} play
                   </span>
                 </li>
-                <li className="flex items-start gap-2.5 rounded-xl bg-white border border-[#111C28]/8 px-4 py-3">
-                  <ShieldCheck
-                    size={16}
-                    className="text-[#162332] shrink-0 mt-0.5"
-                  />
-                  <span>
-                    {product.specs.weight} ·{" "}
-                    {normalizeTechnicalTerm(product.specs.balance)} ·{" "}
-                    {normalizeTechnicalTerm(product.specs.flex)}
-                  </span>
-                </li>
+                {(() => {
+                  const summaryParts = [
+                    product.specs.weight,
+                    normalizeTechnicalTerm(product.specs.balance),
+                    normalizeTechnicalTerm(product.specs.flex),
+                  ].filter((v) => Boolean(v && v.trim()));
+                  if (summaryParts.length === 0) return null;
+                  return (
+                    <li className="flex items-start gap-2.5 rounded-xl bg-white border border-[#111C28]/8 px-4 py-3">
+                      <ShieldCheck
+                        size={16}
+                        className="text-[#162332] shrink-0 mt-0.5"
+                      />
+                      <span>{summaryParts.join(" · ")}</span>
+                    </li>
+                  );
+                })()}
               </ul>
             </div>
           )}

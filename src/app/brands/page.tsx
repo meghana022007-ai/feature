@@ -7,6 +7,7 @@ import { BrandFeaturedGrid } from "@/components/brands/BrandFeaturedGrid";
 import { TransitionLink } from "@/components/TransitionLink";
 import { getProductsByCategory, type Product } from "@/data/products";
 import { SITE_URL } from "@/lib/seo";
+import { listCatalogBrands } from "@/lib/server/catalog-taxonomy-service";
 import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
 export const metadata: Metadata = {
@@ -65,11 +66,25 @@ async function BrandsContent() {
   const isStaticExport = process.env.GITHUB_PAGES === "true";
   let allProducts: Product[] = [];
 
+  const hiddenBrandSlugs = new Set<string>(["brand-pending"]);
+
   if (!isStaticExport) {
     await connection();
-    const liveProducts = await listPublishedStorefrontProducts({ allowPreview: true }).catch(() => null);
+    const [liveProducts, taxonomyBrands] = await Promise.all([
+      listPublishedStorefrontProducts({ allowPreview: true }).catch(() => null),
+      listCatalogBrands().catch(() => null),
+    ]);
+    if (taxonomyBrands) {
+      for (const b of taxonomyBrands) {
+        if (!b.isVisible || b.isArchived) {
+          hiddenBrandSlugs.add(toBrandSlug(b.slug || b.name));
+        }
+      }
+    }
     if (liveProducts !== null) {
-      allProducts = liveProducts.map((p) => ({
+      allProducts = liveProducts
+        .filter((p) => !hiddenBrandSlugs.has(toBrandSlug(p.brand)))
+        .map((p) => ({
         slug: p.slug,
         name: p.name,
         brand: p.brand,

@@ -299,7 +299,7 @@ export function CollectionProductCard({
         {/* Centered Product Image or Verified Vector Artwork */}
         <TransitionLink
           href={`/products/${product.slug}`}
-          aria-label={`View ${product.brand} ${product.name}`}
+          aria-label={`View ${displayTitle}`}
           className={`block w-full h-full ${displayPadding}`}
         >
           <div className="relative w-full h-full flex items-center justify-center overflow-hidden">

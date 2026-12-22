@@ -108,48 +108,42 @@ export function CourtRunwaySection({
   } = useMotionContext();
 
   const [categoryId, setCategoryId] = useState<RunwayCategoryId>(defaultCategory);
-  const [liveBySlug, setLiveBySlug] = useState<Map<
-    string,
-    {
+  const [liveProducts, setLiveProducts] = useState<
+    Array<{
+      slug: string;
       name: string;
+      brand: string;
+      series: string;
+      category: string;
       description?: string;
       pricePaise: number;
       compareAtPricePaise: number | null;
       inStock: boolean;
       images: string[];
-    }
-  > | null>(null);
+      badges?: string[];
+      specs?: {
+        weight?: string;
+        balance?: string;
+        flex?: string;
+        level?: string;
+        accessoryGroup?: string;
+      };
+      variants?: Array<{
+        colourName?: string;
+        colourHex?: string;
+        sizeLabel?: string;
+        inStock?: boolean;
+      }>;
+    }>
+  >([]);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/products")
+    fetch("/api/products", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (!active || !Array.isArray(json?.products)) return;
-        const map = new Map<
-          string,
-          {
-            name: string;
-            description?: string;
-            pricePaise: number;
-            compareAtPricePaise: number | null;
-            inStock: boolean;
-            images: string[];
-          }
-        >();
-        for (const p of json.products) {
-          if (typeof p?.slug === "string") {
-            map.set(p.slug, {
-              name: p.name,
-              description: p.description,
-              pricePaise: p.pricePaise,
-              compareAtPricePaise: p.compareAtPricePaise ?? null,
-              inStock: Boolean(p.inStock),
-              images: Array.isArray(p.images) ? p.images : [],
-            });
-          }
-        }
-        if (map.size > 0) setLiveBySlug(map);
+        setLiveProducts(json.products);
       })
       .catch(() => {});
     return () => {
@@ -158,31 +152,94 @@ export function CourtRunwaySection({
   }, []);
 
   const items = useMemo(() => {
-    const base = getRunwayItems(categoryId);
-    if (!liveBySlug) return base;
-    const synced = base
-      .filter((item) => liveBySlug.has(item.product.slug))
-      .map((item) => {
-        const live = liveBySlug.get(item.product.slug)!;
-        const nextPrice = Math.round(live.pricePaise / 100);
-        const nextCompare =
-          live.compareAtPricePaise && Math.round(live.compareAtPricePaise / 100) > nextPrice
-            ? Math.round(live.compareAtPricePaise / 100)
-            : undefined;
-        return {
-          ...item,
-          product: {
-            ...item.product,
-            name: live.name || item.product.name,
-            description: live.description ?? item.product.description,
-            price: nextPrice,
-            compareAtPrice: nextCompare,
-            inStock: live.inStock,
-          },
-        };
-      });
-    return synced.length > 0 ? synced : base;
-  }, [categoryId, liveBySlug]);
+    if (process.env.NEXT_PUBLIC_GITHUB_PAGES === "true") {
+      return getRunwayItems(categoryId);
+    }
+    if (liveProducts.length === 0) return [];
+    const targetPool = liveProducts.filter((p) => {
+      if (categoryId === "rackets") return p.category === "racquets";
+      if (categoryId === "footwear") return p.category === "shoes";
+      return p.category === "bags" || p.category === "accessories" || p.category === "apparel";
+    });
+    const withImage = targetPool.filter((p) => Array.isArray(p.images) && Boolean(p.images[0]));
+    const ordered = (withImage.length > 0 ? withImage : targetPool).slice(0, 6);
+
+    return ordered.map((lp): RunwayProductItem => {
+      const priceInr = lp.pricePaise / 100;
+      const compareInr =
+        lp.compareAtPricePaise && lp.compareAtPricePaise > lp.pricePaise
+          ? lp.compareAtPricePaise / 100
+          : undefined;
+      const colourMap = new Map<string, string>();
+      const sizeMap = new Map<string, boolean>();
+      for (const v of lp.variants ?? []) {
+        const cn = v.colourName || "Standard";
+        if (!colourMap.has(cn)) colourMap.set(cn, v.colourHex || "#162332");
+        const sl = v.sizeLabel || "Standard";
+        sizeMap.set(sl, Boolean(sizeMap.get(sl) || v.inStock));
+      }
+      const colours =
+        colourMap.size > 0
+          ? Array.from(colourMap.entries()).map(([name, hex]) => ({ name, hex }))
+          : [{ name: "Standard", hex: "#162332" }];
+      const sizes =
+        sizeMap.size > 0
+          ? Array.from(sizeMap.entries()).map(([label, inStock]) => ({ label, inStock }))
+          : [{ label: "Standard", inStock: Boolean(lp.inStock) }];
+      const img = lp.images[0] ?? "";
+      const prod: Product = {
+        slug: lp.slug,
+        name: lp.name,
+        brand: lp.brand,
+        series: lp.series || "",
+        category:
+          lp.category === "racquets" ||
+          lp.category === "shoes" ||
+          lp.category === "bags" ||
+          lp.category === "apparel"
+            ? lp.category
+            : "accessories",
+        description: lp.description || "",
+        price: priceInr,
+        compareAtPrice: compareInr,
+        front: img,
+        back: lp.images[1] ?? img,
+        gallery: lp.images,
+        colours,
+        sizes,
+        specs: {
+          weight: lp.specs?.weight || "",
+          balance: lp.specs?.balance || "",
+          flex: lp.specs?.flex || "",
+          level:
+            lp.specs?.level === "Beginner" ||
+            lp.specs?.level === "Intermediate" ||
+            lp.specs?.level === "Advanced" ||
+            lp.specs?.level === "Pro"
+              ? lp.specs.level
+              : "",
+          accessoryGroup:
+            lp.specs?.accessoryGroup === "Shuttles" ||
+            lp.specs?.accessoryGroup === "Grips" ||
+            lp.specs?.accessoryGroup === "Strings" ||
+            lp.specs?.accessoryGroup === "Bands" ||
+            lp.specs?.accessoryGroup === "Bottles"
+              ? lp.specs.accessoryGroup
+              : undefined,
+        },
+        theme: isDark ? "dark" : "light",
+        badges: lp.badges ?? [],
+        inStock: Boolean(lp.inStock),
+      };
+      return {
+        product: prod,
+        displayImage: img,
+        backImage: lp.images[1] ?? img,
+        categoryId,
+        hotspots: [],
+      };
+    });
+  }, [categoryId, isDark, liveProducts]);
   const activeCategory = useMemo(
     () =>
       RUNWAY_CATEGORIES.find((c) => c.id === categoryId) ?? RUNWAY_CATEGORIES[0],
@@ -191,7 +248,10 @@ export function CourtRunwaySection({
 
   // Single source of truth: selected product slug drives viewer, details panel, pricing & variants
   const [selectedSlug, setSelectedSlug] = useState<string>(
-    () => getRunwayItems(defaultCategory)[0]?.product.slug ?? ""
+    () =>
+      process.env.NEXT_PUBLIC_GITHUB_PAGES === "true"
+        ? getRunwayItems(defaultCategory)[0]?.product.slug ?? ""
+        : ""
   );
   const activeIndex = useMemo(() => {
     if (!items.length) return 0;
@@ -827,6 +887,10 @@ export function CourtRunwaySection({
   // Add active product deterministically from Single Source of Truth (zero timer closure drift)
   const handleDetailAddToCart = () => {
     if (!activeProduct) return;
+    if (activeProduct.badges.includes("PREVIEW · DRAFT")) {
+      setDetailError("Draft preview items are not purchasable.");
+      return;
+    }
     const sizeObj =
       activeProduct.sizes.find((s) => s.label === activeSize) ??
       activeProduct.sizes[0];
@@ -866,8 +930,11 @@ export function CourtRunwaySection({
   const activeSizeObj =
     activeProduct.sizes.find((s) => s.label === activeSize) ??
     activeProduct.sizes[0];
+  const isActiveDraftPreview = activeProduct.badges.includes("PREVIEW · DRAFT");
   const isActiveAvailable =
-    activeProduct.inStock && (activeSizeObj ? activeSizeObj.inStock : true);
+    !isActiveDraftPreview &&
+    activeProduct.inStock &&
+    (activeSizeObj ? activeSizeObj.inStock : true);
 
   return (
     <section
@@ -1185,6 +1252,7 @@ export function CourtRunwaySection({
                             <Image
                               key={`${item.product.slug}:${imgSrc}`}
                               src={imgSrc}
+                              unoptimized={/^https?:\/\//i.test(imgSrc)}
                               alt={`${item.product.brand} ${item.product.name} — ${item.product.specs.weight} ${item.product.specs.balance}`}
                               width={isRacket ? 520 : 440}
                               height={isRacket ? 680 : 440}
@@ -1333,7 +1401,11 @@ export function CourtRunwaySection({
                       : "border-red-600/35 text-red-700 bg-red-50"
                     }`}
                 >
-                  {isActiveAvailable ? "In Stock" : "Out of Stock"}
+                  {isActiveDraftPreview
+                    ? "Preview Only"
+                    : isActiveAvailable
+                    ? "In Stock"
+                    : "Out of Stock"}
                 </span>
 
                 <button
@@ -1385,6 +1457,7 @@ export function CourtRunwaySection({
                       <Image
                         key={thumbKey}
                         src={thumbSrc}
+                        unoptimized={/^https?:\/\//i.test(thumbSrc)}
                         alt={`${activeProduct.brand} ${activeProduct.name} thumbnail`}
                         width={160}
                         height={160}

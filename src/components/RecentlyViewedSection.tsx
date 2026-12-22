@@ -23,6 +23,10 @@ export function RecentlyViewedSection({
   const { recentlyViewedSlugs } = useMotionContext();
 
   const items = useMemo(() => {
+    const isStaticExport = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
+    if (!isStaticExport && liveAvailableSlugs === null) {
+      return [];
+    }
     const unique = Array.from(
       new Set(
         recentlyViewedSlugs.filter(

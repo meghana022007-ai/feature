@@ -57,7 +57,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     try {
       const liveProducts = await listPublishedStorefrontProducts({ allowPreview: false });
       const brandSlugs = Array.from(
-        new Set(liveProducts.map((p) => toBrandSlug(p.brand)).filter(Boolean))
+        new Set(
+          liveProducts
+            .map((p) => toBrandSlug(p.brand))
+            .filter((s) => Boolean(s) && s !== "brand-pending")
+        )
       );
       const brandEntries: MetadataRoute.Sitemap = brandSlugs.map((slug) => ({
         url: absoluteUrl(`/brands/${slug}`),
@@ -71,15 +75,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }));
       return [...staticEntries, ...brandEntries, ...guideEntries, ...productEntries];
     } catch {
-      // Fall through to static seed only if database is unreachable during build
+      // Never emit static demo products on database errors outside static export
+      return [...staticEntries, ...guideEntries];
     }
   }
 
-  const productEntries: MetadataRoute.Sitemap = PRODUCTS.map((product) => ({
-    url: absoluteUrl(`/products/${product.slug}`),
-    changeFrequency: "weekly",
-    priority: product.badges.length > 0 ? 0.85 : 0.75,
-  }));
+  if (isStaticExport) {
+    const productEntries: MetadataRoute.Sitemap = PRODUCTS.map((product) => ({
+      url: absoluteUrl(`/products/${product.slug}`),
+      changeFrequency: "weekly",
+      priority: product.badges.length > 0 ? 0.85 : 0.75,
+    }));
+    return [...staticEntries, ...guideEntries, ...productEntries];
+  }
 
-  return [...staticEntries, ...guideEntries, ...productEntries];
+  return [...staticEntries, ...guideEntries];
 }

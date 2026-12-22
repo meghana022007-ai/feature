@@ -170,29 +170,14 @@ export default function WishlistPage() {
       for (const slug of wishlistSlugs) {
         if (!next[slug]) {
           const live = liveProductsMap[slug];
-          const staticP = PRODUCTS_BY_SLUG.get(slug);
-          const snapPricePaise = live
-            ? live.pricePaise
-            : staticP
-            ? staticP.price * 100
-            : null;
           next[slug] = {
             slug,
-            savedPricePaise: snapPricePaise,
+            savedPricePaise: live ? live.pricePaise : null,
             createdAt: new Date().toISOString(),
           };
           changed = true;
-        } else if (
-          next[slug].savedPricePaise == null &&
-          (liveProductsMap[slug] || PRODUCTS_BY_SLUG.get(slug))
-        ) {
-          const live = liveProductsMap[slug];
-          const staticP = PRODUCTS_BY_SLUG.get(slug);
-          next[slug].savedPricePaise = live
-            ? live.pricePaise
-            : staticP
-            ? staticP.price * 100
-            : null;
+        } else if (next[slug].savedPricePaise == null && liveProductsMap[slug]) {
+          next[slug].savedPricePaise = liveProductsMap[slug].pricePaise;
           changed = true;
         }
       }
@@ -610,7 +595,7 @@ export default function WishlistPage() {
         : staticProd
         ? {
             ...staticProd,
-            price: live ? Math.round(live.pricePaise / 100) : staticProd.price,
+            price: live ? (live.pricePaise / 100) : staticProd.price,
             inStock: live ? live.inStock : staticProd.inStock,
           }
         : live
@@ -626,9 +611,9 @@ export default function WishlistPage() {
               live.category === "apparel"
                 ? live.category
                 : "accessories",
-            price: Math.round(live.pricePaise / 100),
+            price: (live.pricePaise / 100),
             compareAtPrice: live.compareAtPricePaise
-              ? Math.round(live.compareAtPricePaise / 100)
+              ? (live.compareAtPricePaise / 100)
               : undefined,
             front: live.images[0] ?? "",
             back: live.images[1] ?? live.images[0] ?? "",

@@ -354,15 +354,18 @@ export function Header() {
     moreOpen,
   ]);
 
+  const isStaticExport = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
   const activeConfig = !isCompact && activeMega ? MEGA_MENUS[activeMega] : null;
-  const featuredProduct = activeConfig
-    ? getProductBySlug(activeConfig.featuredProductSlug)
-    : undefined;
+  const featuredProduct =
+    isStaticExport && activeConfig
+      ? getProductBySlug(activeConfig.featuredProductSlug)
+      : undefined;
   const compactConfig =
     isCompact && compactMenuOpen ? MEGA_MENUS[compactActiveTab] : null;
-  const compactFeaturedProduct = compactConfig
-    ? getProductBySlug(compactConfig.featuredProductSlug)
-    : undefined;
+  const compactFeaturedProduct =
+    isStaticExport && compactConfig
+      ? getProductBySlug(compactConfig.featuredProductSlug)
+      : undefined;
 
   const showMobileSearchRow =
     !isCompact || mobileStickySearchOpen || activeSearchVariant === "mobile";

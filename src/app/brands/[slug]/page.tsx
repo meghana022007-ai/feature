@@ -6,6 +6,7 @@ import { TransitionLink } from "@/components/TransitionLink";
 import { CollectionClient } from "@/components/CollectionClient";
 import { PRODUCTS, getProductsByCategory, type Product } from "@/data/products";
 import { SITE_URL } from "@/lib/seo";
+import { listCatalogBrands } from "@/lib/server/catalog-taxonomy-service";
 import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
 interface BrandPageProps {
@@ -40,7 +41,21 @@ async function resolveBrandMeta(slug: string): Promise<{
 
   if (!isStaticExport) {
     await connection();
-    const liveProducts = await listPublishedStorefrontProducts({ allowPreview: true }).catch(() => null);
+    const [liveProducts, taxonomyBrands] = await Promise.all([
+      listPublishedStorefrontProducts({ allowPreview: true }).catch(() => null),
+      listCatalogBrands().catch(() => null),
+    ]);
+    const hiddenBrandSlugs = new Set<string>(["brand-pending"]);
+    if (taxonomyBrands) {
+      for (const b of taxonomyBrands) {
+        if (!b.isVisible || b.isArchived) {
+          hiddenBrandSlugs.add(toBrandSlug(b.slug || b.name));
+        }
+      }
+    }
+    if (hiddenBrandSlugs.has(target)) {
+      return null;
+    }
     if (liveProducts !== null) {
       const matched = liveProducts.filter((p) => toBrandSlug(p.brand) === target);
       if (matched.length === 0) return null;
@@ -50,6 +65,7 @@ async function resolveBrandMeta(slug: string): Promise<{
         initialPool: liveProducts,
       };
     }
+    return null;
   }
 
   const allProducts = getStaticCatalogProducts();

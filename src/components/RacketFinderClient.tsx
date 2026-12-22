@@ -181,8 +181,9 @@ export function RacketFinderClient() {
     openCompare,
   } = useMotionContext();
 
-  const [racquetsPool, setRacquetsPool] =
-    useState<FilterableProduct[]>(STATIC_RACQUETS);
+  const [racquetsPool, setRacquetsPool] = useState<FilterableProduct[]>(
+    process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? STATIC_RACQUETS : []
+  );
   const [liveSynced, setLiveSynced] = useState(false);
 
   const [stage, setStage] = useState<FinderStage>("intro");

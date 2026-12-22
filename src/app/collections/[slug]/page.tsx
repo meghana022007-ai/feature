@@ -91,7 +91,7 @@ function StaticCollectionShell({ slug }: { slug: string }) {
                   <Image
                     src={product.front}
                     unoptimized={/^https?:\/\//i.test(product.front)}
-                    alt={`${product.brand} ${product.name} (${product.specs.weight}, ${product.specs.balance})`}
+                    alt={`${product.name.toLowerCase().startsWith(product.brand.toLowerCase()) ? product.name : `${product.brand} ${product.name}`}${[product.specs.weight, product.specs.balance].filter(Boolean).length > 0 ? ` (${[product.specs.weight, product.specs.balance].filter(Boolean).join(", ")})` : ""}`}
                     width={320}
                     height={320}
                     sizes="(max-width: 640px) 44vw, 220px"

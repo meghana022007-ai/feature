@@ -396,7 +396,9 @@ export function ComparePageClient() {
             compareSlugs={activeSlugs}
             items={activeItems}
             unavailableSlugs={unavailableSlugs}
-            catalogProducts={PRODUCTS}
+            catalogProducts={
+              process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? PRODUCTS : []
+            }
             catalogStatus={compareCatalogStatus}
             onRetryCatalog={() => {
               void ensureCompareCatalog(true);
