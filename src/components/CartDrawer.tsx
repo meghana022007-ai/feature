@@ -475,6 +475,7 @@ export function CartDrawer() {
                             {displayImage ? (
                               <Image
                                 src={displayImage}
+                                unoptimized={/^https?:\/\//i.test(displayImage)}
                                 alt={displayName}
                                 fill
                                 sizes="96px"

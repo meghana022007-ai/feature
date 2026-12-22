@@ -26,7 +26,27 @@ export interface StorefrontQueryOptions {
 function hasApprovedPublicImages(
   specs: { internalMeta?: { imageRightsStatus?: string } } | null | undefined
 ): boolean {
-  return specs?.internalMeta?.imageRightsStatus === "approved";
+  const status = specs?.internalMeta?.imageRightsStatus;
+  return status === "approved" || status === "owner_attested_public_showcase";
+}
+
+function getSafeImageTransform(
+  specs: { internalMeta?: Record<string, unknown> } | null | undefined
+): FilterableProduct["devImageTransform"] | undefined {
+  const raw = specs?.internalMeta?.imageTransform;
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const rotateDeg = typeof obj.rotateDeg === "number" ? obj.rotateDeg : 0;
+  const scale = typeof obj.scale === "number" ? obj.scale : undefined;
+  const whiteLift = obj.whiteLift === true ? true : undefined;
+  if (rotateDeg === 0 && (scale === undefined || scale === 1) && !whiteLift) {
+    return undefined;
+  }
+  return {
+    rotateDeg,
+    ...(scale !== undefined ? { scale } : {}),
+    ...(whiteLift ? { whiteLift: true } : {}),
+  };
 }
 
 export interface PublicVariantDto {
@@ -324,8 +344,13 @@ export async function listPublishedStorefrontProducts(
       specs: buildExtendedStorefrontSpecs(p.specs, p.category),
       ...(() => {
         if (isShowcaseOnly) {
+          if (!hasApprovedPublicImages(p.specs) || p.images.length === 0) {
+            return { images: [] };
+          }
+          const tf = getSafeImageTransform(p.specs);
           return {
-            images: hasApprovedPublicImages(p.specs) ? p.images : [],
+            images: p.images,
+            ...(tf ? { devImageTransform: tf } : {}),
           };
         }
         if (p.images.length > 0) return { images: p.images };
