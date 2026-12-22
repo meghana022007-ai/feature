@@ -120,6 +120,7 @@ export function CourtRunwaySection({
       compareAtPricePaise: number | null;
       inStock: boolean;
       images: string[];
+      devImageTransform?: { rotateDeg: number; scale?: number; whiteLift?: boolean };
       badges?: string[];
       specs?: {
         weight?: string;
@@ -162,7 +163,14 @@ export function CourtRunwaySection({
       return p.category === "bags" || p.category === "accessories" || p.category === "apparel";
     });
     const withImage = targetPool.filter((p) => Array.isArray(p.images) && Boolean(p.images[0]));
-    const ordered = (withImage.length > 0 ? withImage : targetPool).slice(0, 6);
+    // On the 3D runway stage, prioritize true transparent PNG cutouts (Hundred first for consistent
+    // diagonal side angle & zero opaque white square boxes on the dark stage).
+    const pngs = withImage.filter((p) => /\.png(\?|$)/i.test(p.images[0] || ""));
+    const hundredPngs = pngs.filter((p) => p.brand.toLowerCase() === "hundred");
+    const otherPngs = pngs.filter((p) => p.brand.toLowerCase() !== "hundred");
+    const nonPngs = withImage.filter((p) => !/\.png(\?|$)/i.test(p.images[0] || ""));
+    const prioritized = [...hundredPngs, ...otherPngs, ...nonPngs];
+    const ordered = (prioritized.length > 0 ? prioritized : targetPool).slice(0, 6);
 
     return ordered.map((lp): RunwayProductItem => {
       const priceInr = lp.pricePaise / 100;
@@ -1276,12 +1284,22 @@ export function CourtRunwaySection({
                                 }));
                               }}
                               className={`max-h-full max-w-full w-auto h-auto object-contain pointer-events-none transition-opacity duration-200 ${assetStatus === "loading" ? "opacity-0" : "opacity-100"
-                                } ${renderTier === "static"
+                                } ${!isDark ? "mix-blend-multiply" : ""} ${renderTier === "static"
                                   ? ""
                                   : isDark
                                     ? "drop-shadow-[0_26px_32px_rgba(0,0,0,0.75)]"
                                     : "drop-shadow-[0_22px_26px_rgba(0,0,0,0.22)]"
                                 }`}
+                              style={
+                                (() => {
+                                  const match = liveProducts.find((lp) => lp.slug === item.product.slug);
+                                  const tf = match?.devImageTransform;
+                                  if (!tf) return undefined;
+                                  return {
+                                    transform: `${tf.rotateDeg ? `rotate(${tf.rotateDeg}deg) ` : ""}scale(${tf.scale ?? 1})`,
+                                  };
+                                })()
+                              }
                             />
                           </div>
                         )}
@@ -1482,6 +1500,16 @@ export function CourtRunwaySection({
                           }))
                         }
                         className="max-h-full max-w-full w-auto h-auto object-contain"
+                        style={
+                          (() => {
+                            const match = liveProducts.find((lp) => lp.slug === activeProduct.slug);
+                            const tf = match?.devImageTransform;
+                            if (!tf) return undefined;
+                            return {
+                              transform: `${tf.rotateDeg ? `rotate(${tf.rotateDeg}deg) ` : ""}scale(${tf.scale ?? 1})`,
+                            };
+                          })()
+                        }
                       />
                     );
                   })()}
