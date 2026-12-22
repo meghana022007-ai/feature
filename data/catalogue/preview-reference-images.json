@@ -1,0 +1,1550 @@
+{
+  "note": "Preview-only external reference image metadata (URLs and display transforms only; no image binaries, no inventory/price data, never served in production or public APIs).",
+  "count": 226,
+  "bySlug": {
+    "apacs-finapi-232-p0019": {
+      "url": "https://cdn.shopify.com/s/files/1/0506/6322/7566/files/Finapi232_Black_Unstrung_-03.jpg",
+      "productPage": "https://www.badmintonpeople.in/products/apacs-finapi-232",
+      "contentType": "image/jpeg",
+      "brandGroup": "Apacs",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "apacs-finapi-232-p0076": {
+      "url": "https://cdn.shopify.com/s/files/1/0506/6322/7566/files/Finapi232_Black_Unstrung_-03.jpg",
+      "productPage": "https://www.badmintonpeople.in/products/apacs-finapi-232",
+      "contentType": "image/jpeg",
+      "brandGroup": "Apacs",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "apacs-finapi-232-next-gen-p0169": {
+      "url": "https://cdn.shopify.com/s/files/1/0506/6322/7566/files/main_image-05.jpg",
+      "productPage": "https://www.badmintonpeople.in/products/finapi-232-next-gen",
+      "contentType": "image/jpeg",
+      "brandGroup": "Apacs",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "apacs-finapi-232-reborn-p0170": {
+      "url": "https://cdn.shopify.com/s/files/1/0506/6322/7566/files/apacsfinapireborn_2.jpg",
+      "productPage": "https://www.badmintonpeople.in/products/apacs-finapi-232-reborn-unstrung",
+      "contentType": "image/jpeg",
+      "brandGroup": "Apacs",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "apacs-finapi-232-xtra-power-p0171": {
+      "url": "https://cdn.shopify.com/s/files/1/0506/6322/7566/files/Finapi232XtraPowerBlack_10.jpg",
+      "productPage": "https://www.badmintonpeople.in/products/apacs-finapi-232-xtra-power-unstrung",
+      "contentType": "image/jpeg",
+      "brandGroup": "Apacs",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "apacs-z-ziggler-p0077": {
+      "url": "https://cdn.shopify.com/s/files/1/0506/6322/7566/files/Z-Ziggler_Black-Red_-01.jpg",
+      "productPage": "https://www.badmintonpeople.in/products/apacs-z-ziggler",
+      "contentType": "image/jpeg",
+      "brandGroup": "Apacs",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "apacs-z-ziggler-reborn-p0489": {
+      "url": "https://cdn.shopify.com/s/files/1/0506/6322/7566/files/Z-ZigglerReborn04-35.jpg",
+      "productPage": "https://www.badmintonpeople.in/products/apacs-z-ziggler-reborn-unstrung",
+      "contentType": "image/jpeg",
+      "brandGroup": "Apacs",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "cosmogear-kit-bag-p0127": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/01_b949990937.png",
+      "productPage": "https://in.hndrd.co/products/cosmogear-kit-bag",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "meridian-badminton-kitbag-p0284": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_copy_7.png",
+      "productPage": "https://in.hndrd.co/products/meridian-kitbag",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "battle-1000-4u-p0098": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Template-01_87fcdfa4-aed3-4121-8e1e-5c747f92fdcd.png",
+      "productPage": "https://in.hndrd.co/products/battle-1000-4u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hundred-flareon-typhoon-p0172": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_bf94516d-de42-4e92-aeca-3b435760c245.png",
+      "productPage": "https://in.hndrd.co/products/flareon-typhoon",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hundred-hyfonic-1-p0208": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Template-01_b406d4ea-171b-462e-9c87-9232e1399947.png",
+      "productPage": "https://in.hndrd.co/products/hyfonic-1",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hyfonic-lazer-4u-p0210": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_4e02ab1d-f883-4e7b-aa23-f35a0808d797.png",
+      "productPage": "https://in.hndrd.co/products/hyfonic-lazer-5u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "nano-neo-7000-4u-p0289": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_ac6476555d.png",
+      "productPage": "https://in.hndrd.co/products/nano-neo-7000-4u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 0.93
+    },
+    "hundred-nitrix-70-venom-p0301": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_c86ed9ef-2244-4e51-85a3-b24c5f45d54b.png",
+      "productPage": "https://in.hndrd.co/products/nitrix-70-venom",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hundred-nitrix-70-volta-p0302": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_ef5fa835-9dd1-4e45-8f3a-3a64415978ca.png",
+      "productPage": "https://in.hndrd.co/products/nitrix-70-volta",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hundred-nitrix-80-bullet-p0303": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/01_cedeaa6d-cc0f-450c-afe3-152dba519df6.png",
+      "productPage": "https://in.hndrd.co/products/nitrix-80-bullet-4u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hundred-nitrix-80-bullet-p0304": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/01_cedeaa6d-cc0f-450c-afe3-152dba519df6.png",
+      "productPage": "https://in.hndrd.co/products/nitrix-80-bullet-4u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "nitrix-attack-4u-p0305": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_9acd0ae6-9f69-4826-be2f-46c75a3cb0cd.png",
+      "productPage": "https://in.hndrd.co/products/nitrix-attack-5u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 0.92
+    },
+    "nitrix-attack-5u-p0306": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_9acd0ae6-9f69-4826-be2f-46c75a3cb0cd.png",
+      "productPage": "https://in.hndrd.co/products/nitrix-attack-5u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 0.92
+    },
+    "nitrix-thunder-4u-p0307": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_61438e45-47d6-44b0-8d8d-443a3e768a2c.png",
+      "productPage": "https://in.hndrd.co/products/nitrix-thunder-5u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 0.92
+    },
+    "hundred-powertek-1000-pro-p0321": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_511db2e2f1.png",
+      "productPage": "https://in.hndrd.co/products/powertek-1000-pro",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hundred-powertek-2000-pro-p0322": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_d2e5e23434.png",
+      "productPage": "https://in.hndrd.co/products/powertek-2000-pro",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hundred-predator-79-extra-strong-p0325": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Template_01_7fb8c6213a.png",
+      "productPage": "https://in.hndrd.co/products/predator-79-extra-strong",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "hundred-predator-79-extra-strong-p0326": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Template_01_7fb8c6213a.png",
+      "productPage": "https://in.hndrd.co/products/predator-79-extra-strong",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "predator-pro-4u-unstrung-p0329": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_575432d715.png",
+      "productPage": "https://in.hndrd.co/products/predator-pro-5u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "rock-titan-4u-strung-p0344": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_0857a492d9.png",
+      "productPage": "https://in.hndrd.co/products/rock-titan-5u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "t-fusion-300-5u-p0363": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Template_01_aa69421ae3.png",
+      "productPage": "https://in.hndrd.co/products/t-fusion-300-4u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "t-fusion-800-attk-4u-p0366": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template_01_8f83b44d4a.png",
+      "productPage": "https://in.hndrd.co/products/t-fusion-800-attk-3u",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 0.93
+    },
+    "hundred-blade-lite-ii-shoes-p0111": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a003c26a6d.png",
+      "productPage": "https://in.hndrd.co/products/blade-lite-ii",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-1-blue-white-navy-p0131": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk1-blue-p0145": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk1-p0144": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-2-black-red-p0132": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk2-blue-with-navy-p0146": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk2-white-p0147": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-3-orange-blue-with-white-p0134": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-3-white-orange-blue-p0135": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk4-blue-with-navy-white-p0148": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-4-navy-yellow-green-p0137": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-4-orange-blue-with-steel-p0138": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-4-white-orange-blue-p0139": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-4-p0136": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-5-blue-with-navy-white-p0141": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-5-navy-yellow-green-p0142": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk-5-orange-blue-with-till-p0143": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-champion-uk5-wait-with-orange-blue-p0149": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_a50ba45982.png",
+      "productPage": "https://in.hndrd.co/products/court-champions",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "court-zoom-uk-10-p0153": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_9653854db1.png",
+      "productPage": "https://in.hndrd.co/products/court-zoom",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "hyperarmour-uk-10-p0215": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_c3921e7d-677f-401c-8385-b36921ecb297.png",
+      "productPage": "https://in.hndrd.co/products/hyper-armour",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "hundred-raze-pro-ii-shoes-p0340": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard1_8e94bbf0-4afc-4185-9113-8d2fe0a7e940.png",
+      "productPage": "https://in.hndrd.co/products/raze-pro-ii",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "goft-glide-uk8-p0183": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_8315b6a6c5.png",
+      "productPage": "https://in.hndrd.co/products/soft-glide-insole",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "gto-3000-grip-p0189": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/0001.png",
+      "productPage": "https://in.hndrd.co/products/gto-3000-overgrip",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "gtr-17-grip-p0190": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/gtr_17_02_2_b60daea230.png",
+      "productPage": "https://in.hndrd.co/products/gtr-17-replacement-grip",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-58-magnite-p0221": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template-01_13cd7944-5d94-4946-bfe1-2569d9eaf1ca.png",
+      "productPage": "https://in.hndrd.co/products/jp58-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-66-p0224": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/graphite_black_01_4bad836160.png",
+      "productPage": "https://in.hndrd.co/products/jp-66",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-magnite-p0229": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_11.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-magnite-blue-p0231": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_11.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-magnite-bright-p0232": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_11.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-magnite-green-p0233": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_11.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-magnite-white-p0234": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_11.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-power-burnt-olive-p0236": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/graphite_black_01_7d468a02a1.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-power",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-power-formula-red-p0237": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/graphite_black_01_7d468a02a1.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-power",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-power-graphite-black-p0238": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/graphite_black_01_7d468a02a1.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-power",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-power-ice-white-p0239": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/graphite_black_01_7d468a02a1.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-power",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-power-popsicle-orange-p0240": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/graphite_black_01_7d468a02a1.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-power",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-power-sorbert-lime-p0241": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/graphite_black_01_7d468a02a1.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-power",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp-70-power-ultramarine-p0242": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/graphite_black_01_7d468a02a1.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-power",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp63-hunter-p0245": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_1d67bdc3-828c-459f-b1ba-b61f5832a693.png",
+      "productPage": "https://in.hndrd.co/products/jp-63-hunter",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp63-hunter-admiral-blue-p0246": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_1d67bdc3-828c-459f-b1ba-b61f5832a693.png",
+      "productPage": "https://in.hndrd.co/products/jp-63-hunter",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp63-hunter-blue-p0247": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_1d67bdc3-828c-459f-b1ba-b61f5832a693.png",
+      "productPage": "https://in.hndrd.co/products/jp-63-hunter",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp63-hunter-lilac-p0248": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_1d67bdc3-828c-459f-b1ba-b61f5832a693.png",
+      "productPage": "https://in.hndrd.co/products/jp-63-hunter",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp63-hunter-red-p0250": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_1d67bdc3-828c-459f-b1ba-b61f5832a693.png",
+      "productPage": "https://in.hndrd.co/products/jp-63-hunter",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp63-hunter-lime-p0249": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_1d67bdc3-828c-459f-b1ba-b61f5832a693.png",
+      "productPage": "https://in.hndrd.co/products/jp-63-hunter",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp65-magnite-air-blue-p0251": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template_01_262e23b071.png",
+      "productPage": "https://in.hndrd.co/products/jp65-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp65-magnite-bright-p0252": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template_01_262e23b071.png",
+      "productPage": "https://in.hndrd.co/products/jp65-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp65-magnite-formula-red-p0253": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template_01_262e23b071.png",
+      "productPage": "https://in.hndrd.co/products/jp65-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp65-magnite-graphite-black-p0254": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template_01_262e23b071.png",
+      "productPage": "https://in.hndrd.co/products/jp65-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp65-magnite-green-flash-p0255": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template_01_262e23b071.png",
+      "productPage": "https://in.hndrd.co/products/jp65-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp65-magnite-ice-white-p0256": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template_01_262e23b071.png",
+      "productPage": "https://in.hndrd.co/products/jp65-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "jp65-magnite-sorbert-lime-p0257": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/template_01_262e23b071.png",
+      "productPage": "https://in.hndrd.co/products/jp65-magnite",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "soft-glide-insoles-p0353": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_8315b6a6c5.png",
+      "productPage": "https://in.hndrd.co/products/soft-glide-insole",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "soft-glide-insoles-uk-p0354": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_8315b6a6c5.png",
+      "productPage": "https://in.hndrd.co/products/soft-glide-insole",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "steady-soft-insoles-uk-11-p0356": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_af33d1f5d5.png",
+      "productPage": "https://in.hndrd.co/products/steady-soft-insole",
+      "contentType": "image/png",
+      "brandGroup": "Hundred (unconfirmed in DB)"
+    },
+    "lining-n69-string-p0287": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_a245a9ca-986d-4ef9-a684-ef69c92551bb.jpg",
+      "productPage": "https://in.lining.studio/products/n69",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning"
+    },
+    "lining-n70-string-p0288": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_1a85ceac-2237-4359-bdcf-09ec49b27665.jpg",
+      "productPage": "https://in.lining.studio/products/n70",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning"
+    },
+    "li-ning-3d-calibar-x-drive-p0001": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/template_01_11_10_6b68035806.jpg",
+      "productPage": "https://in.lining.studio/products/3d-calibar-x-drive",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "li-ning-axforce-10-p0057": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/Template_01_dbff45d54d.jpg",
+      "productPage": "https://in.lining.studio/products/axforce-10-4u",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "li-ning-axforce-50-p0058": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/Template_01_9cedfa9254.jpg",
+      "productPage": "https://in.lining.studio/products/axforce-50-4u",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 0.92
+    },
+    "li-ning-axforce-90-new-p0059": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/MAIN_AX_FORCE_90_137201fc57_d975f9c3-ae95-40f0-ab3b-4dfccfe7e5cd.jpg",
+      "productPage": "https://in.lining.studio/products/axforce-90-4u",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "li-ning-axforce-tiger-p0270": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_949039f8-46fd-4d2e-bee8-301a7d6e88e4.jpg",
+      "productPage": "https://in.lining.studio/products/axforce-tiger-4u-strung",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "combat-z8-80g-strung-p0126": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/AYPS347-1-01.jpg",
+      "productPage": "https://in.lining.studio/products/combat-z8-84-grams-strung",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "li-ning-g-force-5800-superlite-p0177": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_64c2f9e9f9.jpg",
+      "productPage": "https://in.lining.studio/products/g-force-5800-superlite",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "li-ning-halbertec-4000-p0197": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/Artboard_1_8a113800c0.jpg",
+      "productPage": "https://in.lining.studio/products/halbertec-4000-3u",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "li-ning-halbertec-7000-p0198": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_bb93bbb7a5_2b5ac5fb-0427-44e9-9589-7a41c433b9e8.jpg",
+      "productPage": "https://in.lining.studio/products/halbertec-7000-4u-g6",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "li-ning-halbertec-motor-p0199": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/template_Recovered_-01.jpg",
+      "productPage": "https://in.lining.studio/products/halbertec-motor-pro-5u",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "lining-halbertec-motor-pro-p0200": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/template_Recovered_-01.jpg",
+      "productPage": "https://in.lining.studio/products/halbertec-motor-pro-4u",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "b-rqts-ignite-8-p0086": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/Template_01_37966329be.jpg",
+      "productPage": "https://in.lining.studio/products/ignite-8-unstrung",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "lining-windstorm-700-se-p0450": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/01_21_39_35c0c4d801.jpg",
+      "productPage": "https://in.lining.studio/products/windstorm-700-special-edition",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "lining-windstorm-nano-770-lite-p0454": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_01_31_47_baf5392971.jpg",
+      "productPage": "https://in.lining.studio/products/windstorm-nano-lite",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "b-string-no-1-boost-p0094": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/string_format_01_34_38d06f53d7.jpg",
+      "productPage": "https://in.lining.studio/products/no-1-boost",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning (unconfirmed in DB)"
+    },
+    "towel-gc200-r-p0371": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_87305042-cf72-41a1-8827-f5d852b65c86.png",
+      "productPage": "https://in.lining.studio/products/gc200r-grip",
+      "contentType": "image/png",
+      "brandGroup": "Li-Ning (unconfirmed in DB)"
+    },
+    "victor-champion-no-1-shuttles-p0443": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/cham_no1.jpg",
+      "productPage": "https://victorsport.in/products/product_6",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor"
+    },
+    "victor-champion-no-5-shuttles-p0444": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/Vic_456022.jpg",
+      "productPage": "https://victorsport.in/products/product_7",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor"
+    },
+    "victor-master-ace-shuttles-p0446": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/Victor-Master-Ace-Fjerbolde-p.webp",
+      "productPage": "https://victorsport.in/products/product_9",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor"
+    },
+    "victor-badminton-string-vbs-61-i-na-p0394": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/1640-victor-vbs-61-2025-08-26-vz4.jpg",
+      "productPage": "https://victorsport.in/products/victor-vbs-61-badminton-string-0-61mm-high-repulsion-crisp-sound-medium-feel-10m-set-200m-reel",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor"
+    },
+    "victor-vbs-63-string-p0395": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/images/b915b2a5-60a6-4593-8ffc-709bc933bdad.webp",
+      "productPage": "https://ca.victorsport.com/product/vbs-1",
+      "contentType": "image/webp",
+      "brandGroup": "Victor"
+    },
+    "victor-vbs-66n-string-p0384": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/images/bac3d5c3-864b-471a-a3e3-edf42d95cd34.webp",
+      "productPage": "https://ca.victorsport.com/product/vbs-66n",
+      "contentType": "image/webp",
+      "brandGroup": "Victor"
+    },
+    "victor-vbs-66n-string-p0396": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/images/bac3d5c3-864b-471a-a3e3-edf42d95cd34.webp",
+      "productPage": "https://ca.victorsport.com/product/vbs-66n",
+      "contentType": "image/webp",
+      "brandGroup": "Victor"
+    },
+    "victor-vbs-70-string-p0398": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/vbs-70_m_1_2.png",
+      "productPage": "https://victorsport.in/products/product_412",
+      "contentType": "image/png",
+      "brandGroup": "Victor"
+    },
+    "victor-vbs-70p-string-p0391": {
+      "url": "https://cdn.shopify.com/s/files/1/0595/4342/1085/products/VBS-70PSP.jpg",
+      "productPage": "https://shop.au.victorsport.com/products/vbs-70p-single-pack-badminton-string",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor"
+    },
+    "victor-auraspeed-100x-ultra-p0027": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/AURASPEED100XUltraG_ARS-100XUltraG.png",
+      "productPage": "https://victorsport.in/products/victor-ars-100x-ultra-g-auraspeed-100x-ultra-badminton-racket-ultra-slim-shaft-high-speed-precision",
+      "contentType": "image/png",
+      "brandGroup": "Victor",
+      "scale": 1
+    },
+    "victor-auraspeed-25mach-p0439": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-135178_0_20250507000525.webp",
+      "productPage": "https://www.victorsport.com/product/auraspeed-25mach",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-racket-ars-30h-j-4ug6-p0403": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/ARS-30H-J.webp",
+      "productPage": "https://victorsport.in/products/product_583",
+      "contentType": "image/png",
+      "brandGroup": "Victor",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "victor-racket-ars-3100-i-4ug5-p0404": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/ars-3100_i-1.jpg",
+      "productPage": "https://victorsport.in/products/product_229",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.4,
+      "scale": 1.02
+    },
+    "victor-racket-ars-3200-l-4ug5-p0405": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/1_141_1.jpg",
+      "productPage": "https://victorsport.in/products/product_416",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.5,
+      "scale": 1.02
+    },
+    "victor-auraspeed-33h-p0406": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-95070_0_20220930174955.webp",
+      "productPage": "https://www.victorsport.com/product/auraspeed-33h-c",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-racket-ars-8000-a-5ug6-p0407": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/1_148.jpg",
+      "productPage": "https://victorsport.in/products/product_524",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.7,
+      "scale": 1.02
+    },
+    "victor-racket-ars-9-a-4ug5-p0408": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/5_3_1.png",
+      "productPage": "https://victorsport.in/products/product_95",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 13.2,
+      "scale": 1.02
+    },
+    "victor-auraspeed-hs-plus-p0412": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-107409_0_20231128165241.webp",
+      "productPage": "https://www.victorsport.com/product/auraspeed-hs-plus-c",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-drivex-12-p0400": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-135144_0_20250508103508.webp",
+      "productPage": "https://ca.victorsport.com/product/drivex",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-jetspeed-s-12-ii-p0414": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-123821_0_20241115161459.webp",
+      "productPage": "https://www.victorsport.com/product/jetspeed-s-12-ii-r",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-jetspeed-s-12td-p0416": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/th/product-135382_0_20250510122614.webp",
+      "productPage": "https://www.victorsport.com/product/jetspeed-s-12td-r",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-racket-js-700ht-j-4u-p0417": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/js-700ht-d-4u.6.jpg",
+      "productPage": "https://victorsport.in/products/product_255",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 13.2,
+      "scale": 1.02
+    },
+    "victor-racket-tk-280-i-5ug6-p0420": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/tk-280_i-1.jpg",
+      "productPage": "https://victorsport.in/products/product_318",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.7,
+      "scale": 1.02
+    },
+    "victor-racket-tk-hmr-f-5ug6-p0427": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/th-hmr_h-a.jpg",
+      "productPage": "https://victorsport.in/products/product_36",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.9,
+      "scale": 1.02
+    },
+    "victor-thruster-ryuga-ii-pro-p0370": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-107392_0_20231128165148.webp",
+      "productPage": "https://www.victorsport.com/product/thruster-ryuga-ii-pro-b",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-thruster-ryuga-ii-pro-p0433": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-107392_0_20231128165148.webp",
+      "productPage": "https://www.victorsport.com/product/thruster-ryuga-ii-pro-b",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-thruster-ryuga-td-p0435": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-123668_0_20241115150659.webp",
+      "productPage": "https://www.victorsport.com/product/thruster-ryuga-td-c",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-tk-shenron-dbz-p0438": {
+      "url": "https://cdn.shopify.com/s/files/1/0595/4342/1085/files/TK-SHENRONG.jpg",
+      "productPage": "https://shop.au.victorsport.com/products/tk-shenron-g",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 14.8,
+      "scale": 1.02
+    },
+    "victor-a170-in-fm-court-shoes-p0005": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/1.webp",
+      "productPage": "https://victorsport.in/products/victor-a170in-badminton-shoes-for-men-women-entry-level-court-shoes-comfortable-durable-light-blue",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "scale": 1.05,
+      "whiteLift": true
+    },
+    "victor-a301-in-ab-court-shoes-p0006": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/Untitled-1-02_6.jpg",
+      "productPage": "https://victorsport.in/products/victor-a301in-badminton-shoes-for-men-women-comfortable-court-shoes-navy-blue-white-blue",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "scale": 1.45,
+      "whiteLift": true
+    },
+    "victor-a970td-in-ax-court-shoes-p0007": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/1200_x_1200_AX_jpg.jpg",
+      "productPage": "https://victorsport.in/products/victor-a970tdin-all-around-badminton-shoes-for-men-lightweight-shock-absorbing-black",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "p8500td-in-b-p0317": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/4.jpg",
+      "productPage": "https://victorsport.in/products/victor-p8500tdin-indoor-badminton-shoes-black-gold-navy-blue",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "scale": 1.45,
+      "whiteLift": true
+    },
+    "yonex-aerobite-hybrid-string-p0008": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/bgab_114_ex_pac_1_1.png",
+      "productPage": "https://www.yonex.com/products/bgab",
+      "contentType": "image/png",
+      "brandGroup": "Yonex"
+    },
+    "yonex-aerosonic-string-p0010": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ABGASW_White_1_86c0bd65-efeb-49b3-a194-77ceb460b2fc.jpg",
+      "productPage": "https://www.yonex.com/products/aerosonic-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-bg65-string-p0090": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ABG65L_Lavender_1_f579b543-a8f2-4629-a7dc-ae66323f966d.jpg",
+      "productPage": "https://www.yonex.com/products/bg65-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-bg65-string-p0099": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ABG65L_Lavender_1_f579b543-a8f2-4629-a7dc-ae66323f966d.jpg",
+      "productPage": "https://www.yonex.com/products/bg65-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-bg65-titanium-string-p0465": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/BG65TI_REd_1_82fca01f-0b36-4e55-a000-27a19f5dec4f.png",
+      "productPage": "https://www.yonex.com/products/bg65-titanium-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-bg65-titanium-string-p0473": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/BG65TI_REd_1_82fca01f-0b36-4e55-a000-27a19f5dec4f.png",
+      "productPage": "https://www.yonex.com/products/bg65-titanium-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-bg66-ultimax-string-p0104": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/BG66UM_001-1_53d727ea-29e8-462f-bd1c-d26dcf2a8ba9.jpg",
+      "productPage": "https://www.yonex.com/products/bg66-ultimax-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-bg80-string-p0092": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ABG80NP_Neon_Pink_1_38a4b755-3f4a-4573-af23-bd5529870fe8.jpg",
+      "productPage": "https://www.yonex.com/products/bg80-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-exbolt-65-string-p0097": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/BGXB65_Red_1_81cf2184-321e-447b-a610-9e8bfaad126e.jpg",
+      "productPage": "https://www.yonex.com/products/exbolt-65-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-exbolt-65-string-p0161": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/BGXB65_Red_1_81cf2184-321e-447b-a610-9e8bfaad126e.jpg",
+      "productPage": "https://www.yonex.com/products/exbolt-65-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-exbolt-65-string-p0162": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/BGXB65_Red_1_81cf2184-321e-447b-a610-9e8bfaad126e.jpg",
+      "productPage": "https://www.yonex.com/products/exbolt-65-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-mavis-350-shuttles-p0276": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/M350_WHITE_2_21ba9dbc-b2ea-49a4-b211-d48e0b85eb2a.jpg",
+      "productPage": "https://www.yonex.com/products/mavis-350",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-mavis-350-shuttles-p0277": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/M350_WHITE_2_21ba9dbc-b2ea-49a4-b211-d48e0b85eb2a.jpg",
+      "productPage": "https://www.yonex.com/products/mavis-350",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-mavis-350-shuttles-p0349": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/M350_WHITE_2_21ba9dbc-b2ea-49a4-b211-d48e0b85eb2a.jpg",
+      "productPage": "https://www.yonex.com/products/mavis-350",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-wrist-band-big-p0485": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ac494_007_4567fb98-55f5-4461-b9f0-f6cd426d6a2c.png",
+      "productPage": "https://www.yonex.com/products/ac494",
+      "contentType": "image/png",
+      "brandGroup": "Yonex"
+    },
+    "yonex-wrist-band-small-p0486": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ac494_007_4567fb98-55f5-4461-b9f0-f6cd426d6a2c.png",
+      "productPage": "https://www.yonex.com/products/ac494",
+      "contentType": "image/png",
+      "brandGroup": "Yonex"
+    },
+    "yonex-arcsaber-11-play-p0078": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/arc11-pl_bb5b31ed-8fc5-4cf4-b5f1-5c881faff775.png",
+      "productPage": "https://www.yonex.com/products/arcsaber-11-play-strung",
+      "contentType": "image/png",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-100-tour-p0035": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/Astrox100Tour_b1c4fdcd-8f06-4171-9200-5d6ead73bdb2.jpg",
+      "productPage": "https://www.yonex.com/products/astrox-100-tour",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-7-dg-p0037": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/astrox_7dg.png",
+      "productPage": "https://www.yonex.com/products/astrox-7-dg",
+      "contentType": "image/png",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-77-play-p0036": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/INT_AX77-PL_343-1_e2f1f6ba-53b1-49a9-81cf-45c51038f767.jpg",
+      "productPage": "https://www.yonex.com/products/astrox-77-play",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-88d-game-p0038": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/3ax88d-g_076-1_02_df37e0a6-a45e-401b-a21e-64d96597f309.png",
+      "productPage": "https://www.yonex.com/products/astrox-88d-game",
+      "contentType": "image/png",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-88d-tour-p0039": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/3ax88d-t_076-1_02_6777cb21-9015-4170-af35-d16918cf4543.png",
+      "productPage": "https://www.yonex.com/products/astrox-88d-tour",
+      "contentType": "image/png",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-88s-tour-p0040": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/3ax88s-t_417-1_02_e5becb1e-253c-4764-9347-718bfce2ae68.png",
+      "productPage": "https://www.yonex.com/products/astrox-88s-tour",
+      "contentType": "image/png",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-9-p0462": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ALL_3AX99-P_530-1_004812ed-fbd3-4294-8a67-c0d191108bef.jpg",
+      "productPage": "https://www.yonex.com/products/astrox-99-pro",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-attack-9-p0082": {
+      "url": "https://cdn.shopify.com/s/files/1/0710/8457/2893/files/Astrox_Attack_Black_FullShot.jpg",
+      "productPage": "https://us.yonex.com/products/astrox-attack-9",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-nanoflare-1000-game-p0290": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/nanoflare_1000game_2dd05b7a-76d6-472e-bb44-532de94300a6.webp",
+      "productPage": "https://www.yonex.com/products/nanoflare-1000-game",
+      "contentType": "image/png",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-nanoflare-1000-play-p0291": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/NF1000PL_Lightning_Yellow_1_5f0dd805-83a0-44ea-b45f-07869fb1ee53.jpg",
+      "productPage": "https://www.yonex.com/products/nanoflare-1000-play",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-nanoflare-1000-tour-p0292": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/NANOFLARE1000TOUR_02_17832d98-20f6-4e79-9fe9-7c73401074a9.jpg",
+      "productPage": "https://www.yonex.com/products/nanoflare-1000-tour",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-nanoflare-700-play-p0294": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/int_nf-700pl_529-1_2_b59b3989-e605-440c-ad60-8c3ed10c36f8.png",
+      "productPage": "https://www.yonex.com/products/nanoflare-700-play",
+      "contentType": "image/png",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "nanoflare700tour-p0295": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ALL_2NF-700T_343-1_a34542aa-4e91-4dd8-aa30-0f115416eb04.jpg",
+      "productPage": "https://www.yonex.com/products/nanoflare-700-tour-light-beige",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-nanoflare-800-play-p0296": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/NF-800PL_Deep_Green-1_df611b8d-3300-4835-976f-9f932259f8af.jpg",
+      "productPage": "https://www.yonex.com/products/nanoflare-800-play-strung",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-nanoflare-800-tour-p0297": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/int_nf-800t_269-1_20de3607-2692-402b-9281-af9f3c885d5b.webp",
+      "productPage": "https://www.yonex.com/products/nanoflare-800-tour",
+      "contentType": "image/png",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "nanogy-95-p0299": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/NBG95_Red_1_658c97c9-2180-4946-815e-e74b4539963a.png",
+      "productPage": "https://www.yonex.com/products/nanogy-95-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex (unconfirmed in DB)"
+    },
+    "windstorm-72-s-type-glossy-p0451": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/Template_01_5ff2c721c0.jpg",
+      "productPage": "https://in.lining.studio/products/windstorm-72-s",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "lining-windstorm-79-s-p0453": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/01_d424d130a2.png",
+      "productPage": "https://in.lining.studio/products/windstorm-79-s",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "lining-axforce-light-cannon-p0263": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_1_3b20641451_0bd0166a-e92d-423b-9ab3-66bd84cc75e3.jpg",
+      "productPage": "https://in.lining.studio/products/axforce-cannon-4u-copy",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    },
+    "hundred-powertek-1000-jr-p0075": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/1_6339a9d9c6.png",
+      "productPage": "https://in.hndrd.co/products/powertek-1000-jr",
+      "contentType": "image/png",
+      "brandGroup": "Hundred",
+      "scale": 1
+    },
+    "victor-auraspeed-9000-p0377": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/1_149.jpg",
+      "productPage": "https://victorsport.in/products/product_525",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.1,
+      "scale": 1.02
+    },
+    "victor-racket-ars-90k-ii-td-b-4ug5-p0410": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/ars-90kii-td-b-4u.1.jpg",
+      "productPage": "https://victorsport.in/products/product_584",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 13.5,
+      "scale": 1.02
+    },
+    "victor-racket-ars-fantome-f-ac-4u5g-na-p0402": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/ars-fantome-1_bd9754c6-67f5-422a-9759-07d096109b36.webp",
+      "productPage": "https://victorsport.in/products/victor-auraspeed-fantome-ars-fantome-j-badminton-racket-ultra-fast-4u-speed-racket-with-aero-frame",
+      "contentType": "image/png",
+      "brandGroup": "Victor",
+      "rotateDeg": -45,
+      "scale": 1.08
+    },
+    "victor-racket-js-12f-td-j-4ug6-p0415": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/1_150.jpg",
+      "productPage": "https://victorsport.in/products/product_417",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 13.3,
+      "scale": 1.02
+    },
+    "victor-jetspeed-s-800ht-p0418": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/1_153.jpg",
+      "productPage": "https://victorsport.in/products/product_423",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.7,
+      "scale": 1.02
+    },
+    "victor-thruster-egl-ht-p0424": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/VICTORThrusterEGLHTBadmintonRacket4U_Unstrung__HeadHeavyBalance.png",
+      "productPage": "https://victorsport.in/products/victor-thruster-egl-ht-badminton-racquet-black",
+      "contentType": "image/png",
+      "brandGroup": "Victor",
+      "scale": 1
+    },
+    "victor-thruster-k-70-p0422": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/f.1_1.jpg",
+      "productPage": "https://victorsport.in/products/product_369",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": 13,
+      "scale": 1.02
+    },
+    "victor-racket-tk-tty-ultima-a-4ug5-p0436": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/TK-TTY-1.webp",
+      "productPage": "https://victorsport.in/products/product_486",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "scale": 1
+    },
+    "asics-court-control-ff-4-p0028": {
+      "url": "https://www.asics.co.in/media/catalog/product/1/0/1071a125_001_sl_lt_glb-1.jpg",
+      "productPage": "https://www.asics.co.in/",
+      "contentType": "image/jpeg",
+      "brandGroup": "ASICS"
+    },
+    "hyper-speed-uk-10-p0211": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard1_d977a91a-53e4-40fb-a199-ecee99bb6633.png",
+      "productPage": "https://in.hndrd.co/products/hyperspeed",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "quantum-black-gold-uk-9-p0332": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard1_b58985ad-f883-466e-898c-5d0f175a9912.png",
+      "productPage": "https://in.hndrd.co/products/quantum",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "jp-70-popsicle-orange-p0235": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/popsicle_orange_01_c4d86974f9.png",
+      "productPage": "https://in.hndrd.co/products/jp-70",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "jp-70-sorbert-lime-p0243": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/sorbert_lime_01_f7c9c29278.png",
+      "productPage": "https://in.hndrd.co/products/jp-70",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "jp-70-ultramarine-blue-p0244": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/ultramarine_blue_01_1372bc6a58.png",
+      "productPage": "https://in.hndrd.co/products/jp-70",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "jp70-magnet-lime-p0258": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_853b68ec-399e-42fb-891f-81c3f28f5884.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-magnite",
+      "contentType": "image/jpeg",
+      "brandGroup": "Hundred"
+    },
+    "jp70-magnet-red-p0259": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Artboard_1_691fecba-5e6e-4a05-9e55-a43b31b209ab.png",
+      "productPage": "https://in.hndrd.co/products/jp-70-magnite",
+      "contentType": "image/jpeg",
+      "brandGroup": "Hundred"
+    },
+    "no-3-boost-string-p0311": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/axjp044_1_01_a114797995.png",
+      "productPage": "https://in.lining.studio/products/no-3-boost",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning"
+    },
+    "x-bolt-63-p0456": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/BGXB63_Light_Pink_1_98fc4ea8-60f5-42bc-9b26-3a33948e9be0.jpg",
+      "productPage": "https://www.yonex.com/products/exbolt-63-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "x-bolt-65-p0457": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/BGXB65_Red_1_81cf2184-321e-447b-a610-9e8bfaad126e.jpg",
+      "productPage": "https://www.yonex.com/products/exbolt-65-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "x-bolt-68-p0458": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/ABGXB68W_White_1_491c9eea-66b5-472a-a621-52f542cee52a.jpg",
+      "productPage": "https://www.yonex.com/products/exbolt-68-set",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-elbow-support-p0469": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/mps_70el.png",
+      "productPage": "https://www.yonex.com/products/elbows-mps-70el",
+      "contentType": "image/png",
+      "brandGroup": "Yonex"
+    },
+    "yonex-knee-support-p0477": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/mps_80knuu.png",
+      "productPage": "https://www.yonex.com/products/knees-mps-80sk",
+      "contentType": "image/png",
+      "brandGroup": "Yonex"
+    },
+    "victor-gold-no-5-shuttles-p0445": {
+      "url": "https://cdn.shopify.com/s/files/1/0669/2818/1338/files/gold-no.5_mini.jpg",
+      "productPage": "https://victorsport.in/products/product_32",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor"
+    },
+    "mavis-350i-p0278": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/M350_WHITE_2_21ba9dbc-b2ea-49a4-b211-d48e0b85eb2a.jpg",
+      "productPage": "https://www.yonex.com/products/mavis-350",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "mavis-500-p0279": {
+      "url": "https://totalsports-prod-assets.totalsf.in/pims/products-v1/36149_2-image1_v1790082735639.webp",
+      "productPage": "https://totalsf.in/",
+      "contentType": "image/webp",
+      "brandGroup": "Yonex"
+    },
+    "appacs-wristband-1010-p0022": {
+      "url": "https://www.badmintonbay.com/image/cache/data/apacs/wrist-band/apa1010/apacs-wrist-band-apa1010-badminton-wristband-11-1600x1600.jpg",
+      "productPage": "https://www.badmintonbay.com/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Apacs"
+    },
+    "bg6-p0102": {
+      "url": "https://www.sportsuncle.com/image/cache/catalog/images/ss/bg6-1200x1200.jpg",
+      "productPage": "https://www.sportsuncle.com/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "yonex-badminton-socks-3-in-1-p0463": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/INT_19256_011_1_6242a172-cc3d-481e-a7c4-59727939252a.jpg",
+      "productPage": "https://www.yonex.com/products/crew-socks-3-pairs",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex"
+    },
+    "lining-3-in-1-socks-p0268": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/1_9f7c37f1e7.jpg",
+      "productPage": "https://in.lining.studio/products/li-ning-socks",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning"
+    },
+    "nanoflare1000zz-p0293": {
+      "url": "https://cdn.shopify.com/s/files/1/0785/7245/3935/files/NF1000Z_Lightning_Yellow_1_ac012114-cd90-4ab2-86f9-49c156e30491.jpg",
+      "productPage": "https://www.yonex.com/products/nanoflare-1000-z",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-lite-27i-p0083": {
+      "url": "https://contents.mediadecathlon.com/m37784870/00b2a566f216b2bcee2a17a17e7394d2/m37784870.jpg",
+      "productPage": "https://www.decathlon.in/",
+      "contentType": "image/jpeg;charset=UTF-8",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "astroxvoltriclite40i-p0046": {
+      "url": "https://www.houseofracket.in/cdn/shop/files/Untitleddesign-6_35a512b4-8ecf-4162-ad73-8912bd6a2e1f.jpg",
+      "productPage": "https://www.houseofracket.in/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "scale": 1,
+      "whiteLift": true
+    },
+    "yonex-mavis-200i-shuttles-p0275": {
+      "url": "https://contents.mediadecathlon.com/m37785254/dae450549f29667829a40fa75f392289/m37785254.jpg",
+      "productPage": "https://www.decathlon.in/",
+      "contentType": "image/jpeg;charset=UTF-8",
+      "brandGroup": "Yonex"
+    },
+    "victor-racket-brs-12pro-b-4ug5-na-p0413": {
+      "url": "https://www.cappellasports.com/cdn/shop/files/BRS-12-PRO-1_jpg.jpg",
+      "productPage": "https://www.cappellasports.com/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "victor-racket-tk-hmr-pro-u-5ug5-na-p0419": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-119614_0_20240713173643.webp",
+      "productPage": "https://www.victorsport.com/",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "victor-thruster-k-m134-p0432": {
+      "url": "https://cdn1.sgliteasset.com/victorma/images/product/product-4010437/uP6xL6Sf6635300c29ad6_1714761740.jpg",
+      "productPage": "https://victorsports.my/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor",
+      "rotateDeg": -45,
+      "scale": 1.28
+    },
+    "astroxvoltriclite47-i-p0047": {
+      "url": "https://www.houseofracket.in/cdn/shop/files/Untitleddesign-5_a01fee81-7a0d-4077-a75d-97828d104e6f.jpg",
+      "productPage": "https://www.houseofracket.in/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "scale": 1,
+      "whiteLift": true
+    },
+    "felet-kit-bag-p0166": {
+      "url": "https://www.badmintonbay.com/image/cache/data/felet/bag/monogram-pro/felet-monogram-pro-orange.badminton-bag-01-1600x1600.jpg",
+      "productPage": "https://www.badmintonbay.com/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Felet"
+    },
+    "hudrnd-bag-p0204": {
+      "url": "https://cdn.shopify.com/s/files/1/0933/9378/1029/files/Template-01_99b126b6-1fbe-47fe-a245-47107a0235f8.png",
+      "productPage": "https://in.hndrd.co/products/the-titan-kit-bag",
+      "contentType": "image/png",
+      "brandGroup": "Hundred"
+    },
+    "astroxattack10-p0043": {
+      "url": "https://totalsports-prod-assets.totalsf.in/pims/products-v1/64848_2-image1_v1793615735399.webp",
+      "productPage": "https://totalsf.in/",
+      "contentType": "image/webp",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "yonex-astrox-lite-43i-p0033": {
+      "url": "https://badmintonoutlet.in/media/catalog/product/cache/0ee050c3ffc3555709b9bb6062f4d7e9/y/o/yonex_13_8_.jpg",
+      "productPage": "https://badmintonoutlet.in/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "victor-racket-tk-hawk-f-4ug5-p0426": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-78572_0_20210414172401.webp",
+      "productPage": "https://www.victorsport.com/",
+      "contentType": "image/webp",
+      "brandGroup": "Victor",
+      "rotateDeg": 12.8,
+      "scale": 1.02
+    },
+    "yonex-bg80-power-string-p0361": {
+      "url": "https://www.sportsuncle.com/image/cache/catalog/images/yonex/0-68-mm-yonex-bg-80-power-400x400-imadzbggxmpzfehk-1200x1200.webp",
+      "productPage": "https://www.sportsuncle.com/",
+      "contentType": "image/webp",
+      "brandGroup": "Yonex"
+    },
+    "headband-sp139-a-zz-p0201": {
+      "url": "https://dkjulgymkya8y.cloudfront.net/victor/en_us/product-122550_0_20240722005121.webp",
+      "productPage": "https://www.victorsport.com/",
+      "contentType": "image/webp",
+      "brandGroup": "Victor"
+    },
+    "wristband-sp134-b-zz-p0455": {
+      "url": "https://cdn1.sgliteasset.com/victorma/images/product/product-4010488/0wxRXVEX6635300f89aa3_1714761743.jpg",
+      "productPage": "https://victorsports.my/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor"
+    },
+    "victor-badminton-string-vs-69-a-na-p0399": {
+      "url": "https://www.cappellasports.com/cdn/shop/files/WhatsAppImage2023-03-09at3.17.37PM_57edf81a-f3a7-43cd-b0cf-350c210586d3.jpg",
+      "productPage": "https://www.cappellasports.com/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Victor"
+    },
+    "powertek-star-set-of-2-with-full-cover-2-pcs-nylon-shuttle-p0323": {
+      "url": "https://rukminim3.flixcart.com/image/480/480/xif0q/racquet/q/1/p/g6-2-75-inches-strung-powertek-star-2-hbrr-4s138-78-badminton-resized-original-imah9k5evhph92up.jpeg",
+      "productPage": "https://www.flipkart.com/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Hundred"
+    },
+    "katana-grip-p0260": {
+      "url": "https://katanabadminton.com/cdn/shop/files/OG_GT100_3_in_1_grip_Black_jpg.jpg",
+      "productPage": "https://katanabadminton.com/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Katana"
+    },
+    "gtr-25-grip-p0192": {
+      "url": "https://dukaan.b-cdn.net/701x701/webp/media/9aade687-001e-4a91-b40b-b4f0cece6e27.png",
+      "productPage": "https://mydukaan.io/",
+      "contentType": "image/webp",
+      "brandGroup": "Hundred"
+    },
+    "champ-shuttlecock-p0125": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/champ_b3fbc7f582.jpg",
+      "productPage": "https://in.lining.studio/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning"
+    },
+    "shuttlecock-champ-p0347": {
+      "url": "https://cdn.shopify.com/s/files/1/0707/5836/7332/files/champ_b3fbc7f582.jpg",
+      "productPage": "https://in.lining.studio/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Li-Ning"
+    },
+    "astroxattack10dg-p0044": {
+      "url": "https://probadminton.in/cdn/shop/files/astrox_10dg_black-1200x1200.webp",
+      "productPage": "https://probadminton.in/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Yonex",
+      "rotateDeg": -45,
+      "scale": 1.08,
+      "whiteLift": true
+    },
+    "black-panther-head-band-p0108": {
+      "url": "https://dukaan.b-cdn.net/701x701/webp/media/cb576ac8-2b88-4911-a1e6-5aaa5b30310c.webp",
+      "productPage": "https://warriorsportsindia.com/",
+      "contentType": "image/webp",
+      "brandGroup": "Black Panther"
+    },
+    "gongke-grip-p0184": {
+      "url": "https://5.imimg.com/data5/SELLER/Default/2025/2/490861716/TR/NO/IP/29372903/gongke-rubber-racket-grip-500x500.jpg",
+      "productPage": "https://www.indiamart.com/",
+      "contentType": "image/jpeg",
+      "brandGroup": "Gongke"
+    },
+    "konex-grip-tape-p0261": {
+      "url": "https://totalsports-prod-assets.totalsf.in/pims/products-v1/59835_2-image1_v1790145490063.webp",
+      "productPage": "https://totalsf.in/",
+      "contentType": "image/webp",
+      "brandGroup": "Konex"
+    },
+    "axforce-boast-p0062": {
+      "url": "/products/catalogue/axforce-boast-p0062/axforce-boast-p0062-primary.png",
+      "productPage": "user-uploaded",
+      "contentType": "image/png",
+      "brandGroup": "Li-Ning",
+      "scale": 1
+    }
+  }
+}
