@@ -308,6 +308,7 @@ export const products = pgTable(
     model3dUrl: text("model_3d_url"),
     seoTitle: text("seo_title"),
     seoDescription: text("seo_description"),
+    catalogueVisible: boolean("catalogue_visible").notNull().default(false),
     status: productStatusEnum("status").notNull().default("published"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
