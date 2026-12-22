@@ -2,8 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { PRODUCTS, formatINR, type Product } from "@/data/products";
+import { formatINR, type Product } from "@/data/products";
 import { useMotionContext } from "@/providers/MotionProvider";
 import { OfferCard } from "@/components/OfferCard";
 import { QuickViewDrawer } from "@/components/QuickViewDrawer";
@@ -30,7 +29,6 @@ interface OffersClientProps {
 }
 
 export function OffersClient({ initialDiscounted }: OffersClientProps) {
-  const router = useRouter();
   const { wishlistSlugs, toggleWishlist, isCompared, toggleCompare } =
     useMotionContext();
 
@@ -155,9 +153,9 @@ export function OffersClient({ initialDiscounted }: OffersClientProps) {
         {heroItems.length > 0 && (
           <div className="lg:col-span-6 grid grid-cols-3 gap-3 sm:gap-4 items-stretch">
             {heroItems.map((item) => {
-              const priceInr = Math.round(item.pricePaise / 100);
+              const priceInr = (item.pricePaise / 100);
               const compareInr = item.compareAtPricePaise
-                ? Math.round(item.compareAtPricePaise / 100)
+                ? (item.compareAtPricePaise / 100)
                 : priceInr;
               const pct =
                 compareInr > priceInr
@@ -177,6 +175,7 @@ export function OffersClient({ initialDiscounted }: OffersClientProps) {
                     )}
                     <Image
                       src={item.images[0]}
+                      unoptimized={/^https?:\/\//i.test(item.images[0])}
                       alt={`${item.brand} ${item.name}`}
                       fill
                       sizes="(max-width: 1024px) 28vw, 180px"
@@ -269,9 +268,7 @@ export function OffersClient({ initialDiscounted }: OffersClientProps) {
           </div>
 
           <div className="grid grid-cols-1 min-[375px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch">
-            {displayedProducts.map((product) => {
-              const fallback = PRODUCTS.find((p) => p.slug === product.slug);
-              return (
+            {displayedProducts.map((product) => (
                 <OfferCard
                   key={product.slug}
                   product={product}
@@ -279,14 +276,9 @@ export function OffersClient({ initialDiscounted }: OffersClientProps) {
                   isCompared={isCompared(product.slug)}
                   onToggleWishlist={toggleWishlist}
                   onToggleCompare={toggleCompare}
-                  onQuickView={() =>
-                    fallback
-                      ? setQuickViewProduct(fallback)
-                      : router.push(`/products/${product.slug}`)
-                  }
+                  onQuickView={(prod) => setQuickViewProduct(prod)}
                 />
-              );
-            })}
+            ))}
           </div>
         </section>
       ) : (

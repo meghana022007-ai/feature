@@ -976,7 +976,7 @@ export async function importAdminProductRows(
             );
           }
           const pricePaise = Math.round(r.priceRs * 100);
-          const costPaise = Math.round(r.costPriceRs * 100);
+          const costPaise = Math.round((r.costPriceRs ?? 0) * 100);
           await tx
             .update(schema.productVariants)
             .set({
@@ -1040,7 +1040,7 @@ export async function importAdminProductRows(
           pricePaise: minPricePaise,
           compareAtPricePaise: null,
           hsnCode: lead.hsnCode.trim(),
-          gstRateBps: Math.round(lead.gstRatePercent * 100),
+          gstRateBps: Math.round((lead.gstRatePercent ?? 0) * 100),
           theme: "light",
           badges: [],
           specs: {
@@ -1058,7 +1058,7 @@ export async function importAdminProductRows(
 
       for (const r of groupRows) {
         const pricePaise = Math.round(r.priceRs * 100);
-        const costPaise = Math.round(r.costPriceRs * 100);
+        const costPaise = Math.round((r.costPriceRs ?? 0) * 100);
         const csvAvail = computeAvailableOnline({
           onlineAllocation: r.stockQty,
           reservedStock: 0,

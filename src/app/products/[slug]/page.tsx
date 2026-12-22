@@ -11,6 +11,7 @@ import {
   CATEGORY_DISPLAY_NAMES,
   getProductMetadata,
 } from "@/lib/seo";
+import { PREVIEW_DRAFT_BADGE } from "@/lib/server/catalog-preview";
 import { getPublishedStorefrontProductBySlug } from "@/lib/server/storefront-products";
 
 const IS_STATIC_EXPORT = process.env.GITHUB_PAGES === "true";
@@ -19,7 +20,7 @@ async function resolveProductForPage(slug: string) {
   if (IS_STATIC_EXPORT) {
     return getProductBySlug(slug) ?? null;
   }
-  const dbRes = await getPublishedStorefrontProductBySlug(slug);
+  const dbRes = await getPublishedStorefrontProductBySlug(slug, { allowPreview: true });
   return dbRes?.product ?? null;
 }
 
@@ -47,7 +48,8 @@ export async function generateMetadata({
     return getProductMetadata(staticFallback);
   }
 
-  const dbRes = await getPublishedStorefrontProductBySlug(slug).catch(() => null);
+  await connection();
+  const dbRes = await getPublishedStorefrontProductBySlug(slug, { allowPreview: true }).catch(() => null);
   const resolved = dbRes?.product;
   if (!resolved) {
     return {
@@ -61,6 +63,9 @@ export async function generateMetadata({
   }
   if (dbRes?.liveMeta.seoDescription) {
     baseMeta.description = dbRes.liveMeta.seoDescription;
+  }
+  if (resolved.badges.includes(PREVIEW_DRAFT_BADGE)) {
+    baseMeta.robots = { index: false, follow: false };
   }
   return baseMeta;
 }

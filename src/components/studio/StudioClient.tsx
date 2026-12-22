@@ -95,7 +95,7 @@ function createArtworkFallbackModel(fp: FilterableProduct): Product {
       fp.category === "apparel"
         ? fp.category
         : "accessories",
-    price: Math.round(fp.pricePaise / 100),
+    price: (fp.pricePaise / 100),
     front: fp.images[0] ?? "",
     back: fp.images[1] ?? fp.images[0] ?? "",
     gallery: fp.images,
@@ -459,7 +459,7 @@ export function StudioClient() {
     activeProduct.compareAtPricePaise &&
     activeProduct.compareAtPricePaise >
       (activeVariant?.pricePaise ?? activeProduct.pricePaise)
-      ? Math.round(activeProduct.compareAtPricePaise / 100)
+      ? (activeProduct.compareAtPricePaise / 100)
       : null;
   const discountPct = compareInr
     ? Math.round(((compareInr - sellingPriceInr) / compareInr) * 100)
@@ -743,6 +743,7 @@ export function StudioClient() {
               <Image
                 key={`${activeProduct.slug}:${activeSrc}`}
                 src={activeSrc}
+                unoptimized={/^https?:\/\//i.test(activeSrc)}
                 alt={`${activeProduct.brand} ${activeProduct.name} — ${
                   activeAngle?.label ?? "Studio view"
                 }`}
@@ -977,7 +978,7 @@ export function StudioClient() {
                 const st = getProductBySlug(item.slug);
                 const imgSrc = item.images[0] || st?.front || "";
                 const hasModel = Boolean(VERIFIED_3D_MODELS[item.slug]);
-                const priceInr = Math.round(item.pricePaise / 100);
+                const priceInr = (item.pricePaise / 100);
                 return (
                   <button
                     key={item.slug}
@@ -999,6 +1000,7 @@ export function StudioClient() {
                       {imgSrc && (
                         <Image
                           src={imgSrc}
+                          unoptimized={/^https?:\/\//i.test(imgSrc)}
                           alt={`${item.brand} ${item.name}`}
                           fill
                           sizes="(max-width: 1024px) 42vw, 240px"
@@ -1537,7 +1539,7 @@ export function StudioClient() {
                   const thumbSrc = p.images[0] || st?.front || "";
                   const isSel = p.slug === activeProduct.slug;
                   const hasModel = Boolean(VERIFIED_3D_MODELS[p.slug]);
-                  const priceInr = Math.round(p.pricePaise / 100);
+                  const priceInr = (p.pricePaise / 100);
                   const fallbackArtwork = st ?? createArtworkFallbackModel(p);
 
                   return (
@@ -1575,6 +1577,7 @@ export function StudioClient() {
                           {thumbSrc ? (
                             <Image
                               src={thumbSrc}
+                              unoptimized={/^https?:\/\//i.test(thumbSrc)}
                               alt={p.name}
                               fill
                               sizes="(max-width: 768px) 42vw, 180px"

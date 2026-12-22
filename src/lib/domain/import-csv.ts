@@ -1,31 +1,120 @@
 import { z } from "zod";
 import { ProductCategorySchema } from "@/lib/api/types";
+import { isSafeUrl } from "@/lib/security/sanitize";
+
+export const ImportSpecsSchema = z
+  .object({
+    weight: z.string().trim().optional(),
+    balance: z.string().trim().optional(),
+    flex: z.string().trim().optional(),
+    level: z.string().trim().optional(),
+    playStyle: z.string().trim().optional(),
+    accessoryGroup: z.string().trim().optional(),
+    minTensionLbs: z.number().finite().positive().optional(),
+    maxTensionLbs: z.number().finite().positive().optional(),
+    recommendedTension: z.string().trim().optional(),
+    variantTensionLimits: z
+      .record(
+        z.string(),
+        z.object({
+          minLbs: z.number().finite().positive(),
+          maxLbs: z.number().finite().positive(),
+        })
+      )
+      .optional(),
+    material: z.string().trim().optional(),
+    frameMaterial: z.string().trim().optional(),
+    shaftMaterial: z.string().trim().optional(),
+    cushioning: z.string().trim().optional(),
+    stability: z.string().trim().optional(),
+    outsole: z.string().trim().optional(),
+    upperMaterial: z.string().trim().optional(),
+    dimensions: z.string().trim().optional(),
+    compartments: z.string().trim().optional(),
+    shoeCompartment: z.string().trim().optional(),
+    thermalProtection: z.string().trim().optional(),
+    intendedUsage: z.string().trim().optional(),
+    featherType: z.string().trim().optional(),
+    corkType: z.string().trim().optional(),
+    speed: z.string().trim().optional(),
+    gauge: z.string().trim().optional(),
+    length: z.string().trim().optional(),
+    sizeRange: z.string().trim().optional(),
+    width: z.string().trim().optional(),
+    courtType: z.string().trim().optional(),
+    fit: z.string().trim().optional(),
+    capacity: z.string().trim().optional(),
+    gripType: z.string().trim().optional(),
+    spec: z.string().trim().optional(),
+    factoryStringing: z.enum(["unstrung", "strung"]).optional(),
+    externalRef: z.string().trim().optional(),
+    taxConfirmed: z.boolean().optional(),
+    attributes: z.record(z.string(), z.string()).optional(),
+  })
+  .strict();
 
 export const ImportRowSchema = z.object({
   productName: z.string().trim().min(2, "Product name must be at least 2 characters"),
   brand: z.string().trim().min(1, "Brand is required"),
-  series: z.string().trim().min(1, "Series is required"),
+  series: z.string().trim().optional().default(""),
   category: ProductCategorySchema,
-  sku: z.string().trim().min(3, "SKU must be at least 3 characters"),
-  barcode: z.string().trim().min(6, "Barcode must be at least 6 digits"),
-  colour: z.string().trim().min(1, "Colour is required"),
-  sizeOrSpec: z.string().trim().min(1, "Size/spec is required"),
+  subcategory: z.string().trim().max(80).optional(),
+  sku: z.string().trim().min(2, "SKU must be at least 2 characters"),
+  barcode: z.string().trim().optional().default(""),
+  colour: z.string().trim().optional().default("Standard"),
+  colourHex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Colour hex must be #RRGGBB")
+    .optional(),
+  sizeOrSpec: z.string().trim().optional().default("Standard"),
   priceRs: z.coerce
     .number()
     .positive("Price must be greater than 0"),
-  costPriceRs: z.coerce
-    .number()
-    .nonnegative("Cost price cannot be negative"),
+  compareAtPriceRs: z.coerce.number().positive().nullable().optional(),
+  costPriceRs: z
+    .union([
+      z.literal(""),
+      z.null(),
+      z.undefined(),
+      z.coerce.number().nonnegative("Cost price cannot be negative"),
+    ])
+    .optional()
+    .transform((v) => (v === "" || v === null || v === undefined ? undefined : v)),
   stockQty: z.coerce
     .number()
     .int("Stock quantity must be a whole integer")
     .nonnegative("Stock quantity cannot be negative"),
-  hsnCode: z.string().trim().min(4, "HSN code must be at least 4 digits"),
-  gstRatePercent: z.coerce
-    .number()
-    .refine((v) => [0, 5, 12, 18, 28].includes(v), {
-      message: "GST rate must be 0, 5, 12, 18, or 28%",
-    }),
+  safetyBuffer: z.coerce.number().int().nonnegative().optional(),
+  lowStockThreshold: z.coerce.number().int().nonnegative().optional(),
+  hsnCode: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine(
+      (v) => v === "" || /^[a-z0-9]{4,8}$/i.test(v),
+      "HSN code must be 4 to 8 alphanumeric digits when provided"
+    ),
+  gstRatePercent: z
+    .union([z.literal(""), z.null(), z.undefined(), z.coerce.number()])
+    .optional()
+    .transform((v) => (v === "" || v === null || v === undefined ? undefined : v))
+    .refine(
+      (v) => v === undefined || [0, 5, 12, 18, 28].includes(v),
+      "GST rate must be 0, 5, 12, 18, or 28%"
+    ),
+  taxConfirmed: z.boolean().optional(),
+  parentKey: z.string().trim().max(120).optional(),
+  slug: z.string().trim().max(180).optional(),
+  externalRef: z.string().trim().max(120).optional(),
+  description: z.string().trim().max(4000).optional(),
+  highlights: z.array(z.string().trim().min(1).max(200)).max(12).optional(),
+  specs: ImportSpecsSchema.optional(),
+  images: z.array(z.string().refine(isSafeUrl, "Invalid image URL.")).max(10).optional(),
+  seoTitle: z.string().trim().max(160).optional(),
+  seoDescription: z.string().trim().max(320).optional(),
+  status: z.enum(["draft", "published", "archived"]).optional(),
 });
 
 export type ImportNormalizedRow = z.infer<typeof ImportRowSchema>;
@@ -134,12 +223,28 @@ export function validateMappedImportRows(
       });
       return;
     }
-    if (parsed.data.costPriceRs > parsed.data.priceRs) {
+    if (
+      parsed.data.costPriceRs !== undefined &&
+      parsed.data.costPriceRs > parsed.data.priceRs
+    ) {
       errors.push({
         rowNumber,
         sku: parsed.data.sku,
         field: "costPriceRs",
         message: "Cost price exceeds selling price",
+      });
+      return;
+    }
+    if (
+      parsed.data.compareAtPriceRs !== undefined &&
+      parsed.data.compareAtPriceRs !== null &&
+      parsed.data.compareAtPriceRs < parsed.data.priceRs
+    ) {
+      errors.push({
+        rowNumber,
+        sku: parsed.data.sku,
+        field: "compareAtPriceRs",
+        message: "MRP (compare-at price) cannot be less than selling price",
       });
       return;
     }

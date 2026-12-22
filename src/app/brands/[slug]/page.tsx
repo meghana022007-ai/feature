@@ -1,16 +1,26 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { TransitionLink } from "@/components/TransitionLink";
 import { CollectionClient } from "@/components/CollectionClient";
 import { PRODUCTS, getProductsByCategory, type Product } from "@/data/products";
 import { SITE_URL } from "@/lib/seo";
+import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
 interface BrandPageProps {
   params: Promise<{ slug: string }>;
 }
 
-function getAllCatalogProducts(): Product[] {
+function toBrandSlug(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function getStaticCatalogProducts(): Product[] {
   return [
     ...getProductsByCategory("racquets"),
     ...getProductsByCategory("shoes"),
@@ -20,21 +30,36 @@ function getAllCatalogProducts(): Product[] {
   ];
 }
 
-function resolveBrandMeta(slug: string): {
+async function resolveBrandMeta(slug: string): Promise<{
   name: string;
-  products: Product[];
-} | null {
-  const target = slug.trim().toLowerCase();
-  const allProducts = getAllCatalogProducts();
-  const matched = allProducts.filter(
-    (p) => p.brand.toLowerCase() === target
-  );
+  productCount: number;
+  initialPool?: Awaited<ReturnType<typeof listPublishedStorefrontProducts>>;
+} | null> {
+  const target = toBrandSlug(decodeURIComponent(slug));
+  const isStaticExport = process.env.GITHUB_PAGES === "true";
+
+  if (!isStaticExport) {
+    await connection();
+    const liveProducts = await listPublishedStorefrontProducts({ allowPreview: true }).catch(() => null);
+    if (liveProducts !== null) {
+      const matched = liveProducts.filter((p) => toBrandSlug(p.brand) === target);
+      if (matched.length === 0) return null;
+      return {
+        name: matched[0].brand,
+        productCount: matched.length,
+        initialPool: liveProducts,
+      };
+    }
+  }
+
+  const allProducts = getStaticCatalogProducts();
+  const matched = allProducts.filter((p) => toBrandSlug(p.brand) === target);
   if (matched.length === 0) {
     return null;
   }
   return {
     name: matched[0].brand,
-    products: matched,
+    productCount: matched.length,
   };
 }
 
@@ -155,7 +180,7 @@ function BrandPageSkeleton() {
 }
 
 export async function generateStaticParams() {
-  const brands = new Set(PRODUCTS.map((p) => p.brand.toLowerCase()));
+  const brands = new Set(PRODUCTS.map((p) => toBrandSlug(p.brand)));
   return Array.from(brands).map((brand) => ({ slug: brand }));
 }
 
@@ -163,7 +188,7 @@ export async function generateMetadata({
   params,
 }: BrandPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const resolved = resolveBrandMeta(slug);
+  const resolved = await resolveBrandMeta(slug).catch(() => null);
   const brandName = resolved?.name ?? slug;
 
   return {
@@ -179,8 +204,11 @@ export async function generateMetadata({
 }
 
 async function BrandContent({ params }: BrandPageProps) {
+  if (process.env.GITHUB_PAGES !== "true") {
+    await connection();
+  }
   const { slug } = await params;
-  const resolved = resolveBrandMeta(slug);
+  const resolved = await resolveBrandMeta(slug);
 
   if (!resolved) {
     notFound();
@@ -190,13 +218,14 @@ async function BrandContent({ params }: BrandPageProps) {
     <div className="w-full max-w-[1580px] mx-auto px-3.5 sm:px-6 lg:px-10 space-y-6">
       <BrandHeader
         brandName={resolved.name}
-        productCount={resolved.products.length}
+        productCount={resolved.productCount}
       />
 
       <Suspense fallback={<BrandGridSkeleton />}>
         <CollectionClient
           slug="all"
           scopedBrand={resolved.name}
+          initialPool={resolved.initialPool}
           hideHeader
         />
       </Suspense>

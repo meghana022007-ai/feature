@@ -252,7 +252,7 @@ export function RacketFinderClient() {
     const map = new Map<BudgetId, number>();
     for (const bracket of PRIMARY_BUDGET_BRACKETS) {
       const count = racquetsPool.filter((p) => {
-        const priceInr = Math.round(p.pricePaise / 100);
+        const priceInr = (p.pricePaise / 100);
         if (typeof bracket.min === "number" && priceInr < bracket.min) {
           return false;
         }
@@ -519,7 +519,7 @@ export function RacketFinderClient() {
               {landingShowcase.map((racket) => {
                 const fallback = getProductBySlug(racket.slug);
                 const imgSrc = resolveRecommendationImage(racket, fallback);
-                const priceInr = Math.round(racket.pricePaise / 100);
+                const priceInr = (racket.pricePaise / 100);
                 return (
                   <TransitionLink
                     key={racket.slug}
@@ -530,6 +530,7 @@ export function RacketFinderClient() {
                       {imgSrc && (
                         <Image
                           src={imgSrc}
+                          unoptimized={/^https?:\/\//i.test(imgSrc)}
                           alt={`${racket.brand} ${racket.name}`}
                           fill
                           sizes="(max-width: 1024px) 28vw, 190px"
@@ -1268,7 +1269,7 @@ export function RacketFinderClient() {
                         p.compareAtPricePaise &&
                         p.compareAtPricePaise >
                           (activeVariant?.pricePaise ?? p.pricePaise)
-                          ? Math.round(p.compareAtPricePaise / 100)
+                          ? (p.compareAtPricePaise / 100)
                           : null;
                       const discountPct = compareInr
                         ? Math.round(((compareInr - priceInr) / compareInr) * 100)
@@ -1324,6 +1325,7 @@ export function RacketFinderClient() {
                               {imgSrc ? (
                                 <Image
                                   src={imgSrc}
+                                  unoptimized={/^https?:\/\//i.test(imgSrc)}
                                   alt={`${p.brand} ${p.name}`}
                                   fill
                                   sizes="(max-width: 1024px) 86vw, 420px"
@@ -1619,7 +1621,7 @@ export function RacketFinderClient() {
                               p.compareAtPricePaise &&
                               p.compareAtPricePaise >
                                 (activeVariant?.pricePaise ?? p.pricePaise)
-                                ? Math.round(p.compareAtPricePaise / 100)
+                                ? (p.compareAtPricePaise / 100)
                                 : null;
                             const isAvailable =
                               p.inStock &&
@@ -1671,6 +1673,7 @@ export function RacketFinderClient() {
                                       {imgSrc ? (
                                         <Image
                                           src={imgSrc}
+                                          unoptimized={/^https?:\/\//i.test(imgSrc)}
                                           alt={`${p.brand} ${p.name}`}
                                           fill
                                           sizes="(max-width: 768px) 84vw, 340px"

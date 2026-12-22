@@ -1469,11 +1469,7 @@ export function CollectionClient({
                     isCompared={isCompared(product.slug)}
                     onToggleWishlist={toggleWishlist}
                     onToggleCompare={toggleCompare}
-                    onQuickView={(fallback) =>
-                      fallback
-                        ? setQuickViewProduct(fallback)
-                        : router.push(`/products/${product.slug}`)
-                    }
+                    onQuickView={(prod) => setQuickViewProduct(prod)}
                   />
                 ))}
               </div>

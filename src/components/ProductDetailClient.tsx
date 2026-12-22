@@ -260,15 +260,15 @@ export function ProductDetailClient({ product }: { product: Product }) {
   }, [activeColourObj, liveMeta?.images, product.back, product.front, product.gallery]);
 
   const priceInr = activeVariant
-    ? Math.round(activeVariant.pricePaise / 100)
+    ? (activeVariant.pricePaise / 100)
     : product.price;
 
   const compareAtInr =
     product.compareAtPrice && product.compareAtPrice > priceInr
       ? product.compareAtPrice
       : liveMeta?.compareAtPricePaise &&
-        Math.round(liveMeta.compareAtPricePaise / 100) > priceInr
-      ? Math.round(liveMeta.compareAtPricePaise / 100)
+        (liveMeta.compareAtPricePaise / 100) > priceInr
+      ? (liveMeta.compareAtPricePaise / 100)
       : null;
 
   const savingsInr =
@@ -340,7 +340,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
     typeof activeVariant?.lowStockThreshold === "number" &&
     availableStock <= activeVariant.lowStockThreshold;
 
-  const canPurchase = !customBlocked && inStockForSelection;
+  const isDraftPreview = product.badges.includes("PREVIEW · DRAFT");
+  const canPurchase = !isDraftPreview && !customBlocked && inStockForSelection;
 
   const effectivePriceInr =
     product.category === "racquets" &&
@@ -475,7 +476,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           verifiedSku = match.sku ?? verifiedSku;
           verifiedRacketPriceInr =
             typeof match.pricePaise === "number"
-              ? Math.round(match.pricePaise / 100)
+              ? (match.pricePaise / 100)
               : verifiedRacketPriceInr;
           maxRacketQty = Math.max(1, match.availableOnline ?? maxAllowedQty);
         }
@@ -556,7 +557,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         const stringPriceInr = Math.round((matchedStr.pricePaise ?? 0) / 100);
         const serviceChargeInr =
           typeof strJson.serviceChargePaise === "number"
-            ? Math.round(strJson.serviceChargePaise / 100)
+            ? (strJson.serviceChargePaise / 100)
             : stringingSelection.serviceChargeInr ?? 0;
 
         verifiedUnitTotalInr =
@@ -862,31 +863,57 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <span className="text-[12.5px] font-medium text-[#475569]">
                 {product.brand} · {product.series}
               </span>
-              <span
-                className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${
-                  isLowStock
-                    ? "bg-amber-50 text-amber-800 border border-amber-200"
-                    : inStockForSelection
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    : "bg-[#F2F4F7] text-[#475569] border border-[#111C28]/10"
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isLowStock
-                      ? "bg-amber-500"
+              {(() => {
+                const isDraftPreview = product.badges.includes("PREVIEW · DRAFT");
+                const previewPhys = isDraftPreview
+                  ? activeVariant?.previewPhysicalStock ??
+                    liveMeta?.variants?.reduce((s, v) => s + (v.previewPhysicalStock ?? 0), 0) ??
+                    0
+                  : null;
+                return (
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${
+                      isDraftPreview
+                        ? "bg-amber-50 text-amber-800 border border-amber-200"
+                        : isLowStock
+                        ? "bg-amber-50 text-amber-800 border border-amber-200"
+                        : inStockForSelection
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        : "bg-[#F2F4F7] text-[#475569] border border-[#111C28]/10"
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        isDraftPreview
+                          ? "bg-amber-500"
+                          : isLowStock
+                          ? "bg-amber-500"
+                          : inStockForSelection
+                          ? "bg-emerald-600"
+                          : "bg-[#94A3B8]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    {isDraftPreview
+                      ? previewPhys === 0 || previewPhys === null
+                        ? "Out of stock"
+                        : previewPhys === 1
+                        ? "Only 1 left"
+                        : previewPhys === 2
+                        ? "Only 2 left"
+                        : `Stock: ${previewPhys} units`
+                      : isLowStock && availableStock !== null && availableStock <= 2
+                      ? `Only ${availableStock} left`
+                      : isLowStock
+                      ? "Low stock"
+                      : inStockForSelection && availableStock !== null
+                      ? `${availableStock} in stock`
                       : inStockForSelection
-                      ? "bg-emerald-600"
-                      : "bg-[#94A3B8]"
-                  }`}
-                  aria-hidden="true"
-                />
-                {isLowStock
-                  ? "Low stock"
-                  : inStockForSelection
-                  ? "In stock"
-                  : "Out of stock"}
-              </span>
+                      ? "In stock"
+                      : "Out of stock"}
+                  </span>
+                );
+              })()}
             </div>
 
             <h1
@@ -1176,6 +1203,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   <span>Select Standard racket above</span>
                 ) : sizeRequiredMissing ? (
                   <span>Select variant above</span>
+                ) : isDraftPreview ? (
+                  <span>Preview only</span>
                 ) : !inStockForSelection ? (
                   <span>Out of stock</span>
                 ) : (
@@ -1423,6 +1452,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <span>Select Standard</span>
             ) : sizeRequiredMissing ? (
               <span>Select variant</span>
+            ) : isDraftPreview ? (
+              <span>Preview only</span>
             ) : !inStockForSelection ? (
               <span>Out of stock</span>
             ) : (

@@ -28,7 +28,7 @@ export interface ProductSpecs {
   weight: string;
   balance: string;
   flex: string;
-  level: "Beginner" | "Intermediate" | "Advanced" | "Pro";
+  level: "Beginner" | "Intermediate" | "Advanced" | "Pro" | "";
   playStyle?: "Attacking" | "Speed" | "Balanced";
   accessoryGroup?: "Shuttles" | "Grips" | "Strings" | "Bands" | "Bottles";
   minTensionLbs?: number;
@@ -36,6 +36,25 @@ export interface ProductSpecs {
   recommendedTension?: string;
   factoryStringing?: "unstrung" | "strung";
   variantTensionLimits?: Record<string, VariantTensionBound>;
+  material?: string;
+  frameMaterial?: string;
+  shaftMaterial?: string;
+  cushioning?: string;
+  stability?: string;
+  fit?: string;
+  outsole?: string;
+  upperMaterial?: string;
+  dimensions?: string;
+  compartments?: string;
+  shoeCompartment?: string;
+  thermalProtection?: string;
+  intendedUsage?: string;
+  featherType?: string;
+  corkType?: string;
+  speed?: string;
+  gauge?: string;
+  length?: string;
+  taxConfirmed?: boolean;
 }
 
 export interface Product {
@@ -1154,5 +1173,10 @@ export function getProductsByCategory(category: ProductCategory): Product[] {
 }
 
 export function formatINR(amount: number): string {
-  return `₹${amount.toLocaleString("en-IN")}`;
+  const isWhole = Number.isInteger(amount) || Math.abs(amount - Math.round(amount)) < 1e-9;
+  const formatted = amount.toLocaleString("en-IN", {
+    minimumFractionDigits: isWhole ? 0 : 2,
+    maximumFractionDigits: isWhole ? 0 : 2,
+  });
+  return `₹${formatted}`;
 }

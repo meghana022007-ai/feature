@@ -1,7 +1,7 @@
 import { ROLE_PERMISSIONS } from "@/config/admin";
 import { assertRefundAllowed, assertValidOrderTransition } from "@/lib/domain/orders";
 import { computeInclusiveGstSplit } from "@/lib/domain/tax";
-import { formatRs } from "@/lib/format";
+import { formatRs, rupeesToPaise } from "@/lib/format";
 import type { AdminApiClient } from "../client";
 import type { Invoice, Order, Product, StockMovement, VariantWithProduct } from "../types";
 import {
@@ -779,8 +779,15 @@ export const mockOrdersProductsApi: Pick<
             p.variants.some((v) => v.sku.toUpperCase() === row.sku.toUpperCase()) ||
             p.name.toLowerCase() === row.productName.toLowerCase()
         );
-        const pricePaise = Math.round(row.priceRs * 100);
-        const costPricePaise = Math.round(row.costPriceRs * 100);
+        const pricePaise = rupeesToPaise(row.priceRs);
+        const costPricePaise =
+          row.costPriceRs !== undefined ? rupeesToPaise(row.costPriceRs) : 0;
+        const barcode = row.barcode ?? "";
+        const colour = row.colour ?? "Standard";
+        const sizeOrSpec = row.sizeOrSpec ?? "Standard";
+        const hasTax = Boolean(row.hsnCode?.trim()) && row.gstRatePercent !== undefined;
+        const effectiveStatus =
+          hasTax && row.taxConfirmed !== false ? row.status ?? "draft" : "draft";
 
         if (existingProd) {
           const existingVar = existingProd.variants.find(
@@ -788,24 +795,29 @@ export const mockOrdersProductsApi: Pick<
           );
           if (existingVar) {
             existingVar.pricePaise = pricePaise;
-            existingVar.costPricePaise = costPricePaise;
+            if (row.costPriceRs !== undefined) {
+              existingVar.costPricePaise = costPricePaise;
+            }
             existingVar.stockQty = row.stockQty;
-            existingVar.barcode = row.barcode;
+            if (row.barcode) existingVar.barcode = barcode;
           } else {
             existingProd.variants.push({
               id: `var-${Date.now()}-${existingProd.variants.length + 1}`,
               productId: existingProd.id,
               sku: row.sku,
-              barcode: row.barcode,
-              optionSummary: `${row.colour} / ${row.sizeOrSpec}`,
-              colour: row.colour,
-              sizeOrSpec: row.sizeOrSpec,
+              barcode,
+              optionSummary: `${colour} / ${sizeOrSpec}`,
+              colour,
+              sizeOrSpec,
               pricePaise,
-              compareAtPricePaise: null,
+              compareAtPricePaise:
+                row.compareAtPriceRs != null
+                  ? rupeesToPaise(row.compareAtPriceRs)
+                  : null,
               costPricePaise,
               stockQty: row.stockQty,
               reservedQty: 0,
-              lowStockThreshold: 4,
+              lowStockThreshold: row.lowStockThreshold ?? 4,
             });
           }
           recomputeProductTotals(existingProd);
@@ -819,33 +831,39 @@ export const mockOrdersProductsApi: Pick<
               .replace(/[^a-z0-9]+/g, "-"),
             name: row.productName,
             brand: row.brand,
-            series: row.series,
+            series: row.series ?? "",
             category: row.category,
-            description: `${row.brand} ${row.series} performance badminton gear.`,
-            attributes: { level: "Tournament" },
-            hsnCode: row.hsnCode,
-            gstRateBps: Math.round(row.gstRatePercent * 100),
-            status: "published",
-            thumbnailUrl: "/hero/scene-1.jpg",
-            images: ["/hero/scene-1.jpg"],
+            description: row.description ?? "",
+            attributes: {},
+            hsnCode: row.hsnCode ?? "",
+            gstRateBps:
+              row.gstRatePercent !== undefined
+                ? Math.round(row.gstRatePercent * 100)
+                : 0,
+            status: effectiveStatus,
+            thumbnailUrl: row.images?.[0] ?? "",
+            images: row.images ?? [],
             pricePaise,
             totalStock: row.stockQty,
-            stockHealth: row.stockQty === 0 ? "out_of_stock" : row.stockQty <= 8 ? "low_stock" : "in_stock",
+            stockHealth: row.stockQty === 0 ? "out_of_stock" : row.stockQty <= (row.lowStockThreshold ?? 4) ? "low_stock" : "in_stock",
             variants: [
               {
                 id: `var-${Date.now()}-${createdCount + 1}`,
                 productId: prodId,
                 sku: row.sku,
-                barcode: row.barcode,
-                optionSummary: `${row.colour} / ${row.sizeOrSpec}`,
-                colour: row.colour,
-                sizeOrSpec: row.sizeOrSpec,
+                barcode,
+                optionSummary: `${colour} / ${sizeOrSpec}`,
+                colour,
+                sizeOrSpec,
                 pricePaise,
-                compareAtPricePaise: null,
+                compareAtPricePaise:
+                  row.compareAtPriceRs != null
+                    ? rupeesToPaise(row.compareAtPriceRs)
+                    : null,
                 costPricePaise,
                 stockQty: row.stockQty,
                 reservedQty: 0,
-                lowStockThreshold: 4,
+                lowStockThreshold: row.lowStockThreshold ?? 4,
               },
             ],
             updatedAt: new Date().toISOString(),

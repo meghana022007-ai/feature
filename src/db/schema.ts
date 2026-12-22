@@ -166,6 +166,22 @@ export interface ProductSpecsJson {
   maxTensionLbs?: number;
   recommendedTension?: string;
   material?: string;
+  frameMaterial?: string;
+  shaftMaterial?: string;
+  cushioning?: string;
+  stability?: string;
+  outsole?: string;
+  upperMaterial?: string;
+  dimensions?: string;
+  compartments?: string;
+  shoeCompartment?: string;
+  thermalProtection?: string;
+  intendedUsage?: string;
+  featherType?: string;
+  corkType?: string;
+  speed?: string;
+  gauge?: string;
+  length?: string;
   sizeRange?: string;
   width?: string;
   courtType?: string;
@@ -176,6 +192,8 @@ export interface ProductSpecsJson {
   attributes?: Record<string, string>;
   factoryStringing?: "unstrung" | "strung";
   variantTensionLimits?: Record<string, VariantTensionBound>;
+  externalRef?: string;
+  taxConfirmed?: boolean;
 }
 
 export interface OrderItemCustomizationSnapshot {

@@ -293,7 +293,10 @@ export function getProductMetadata(product: Product): Metadata {
   const categoryName = CATEGORY_DISPLAY_NAMES[product.category];
   const keywordNoun = getProductKeywordNoun(product);
   const canonicalPath = `/products/${product.slug}`;
-  const title = `${product.brand} ${product.name} — ${keywordNoun} | FEATHERS`;
+  const titleName = product.name.toLowerCase().startsWith(product.brand.toLowerCase())
+    ? product.name
+    : `${product.brand} ${product.name}`;
+  const title = `${titleName} — ${keywordNoun} | FEATHERS`;
   const description = buildCompactProductMetaDescription(product);
 
   const ogImg = product.front
@@ -332,7 +335,7 @@ export function getProductMetadata(product: Product): Metadata {
       images: [
         {
           url: ogImg,
-          alt: `${product.brand} ${product.name} ${categoryName}`,
+          alt: `${product.name.toLowerCase().startsWith(product.brand.toLowerCase()) ? product.name : `${product.brand} ${product.name}`} ${categoryName}`,
         },
       ],
     },

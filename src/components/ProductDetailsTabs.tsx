@@ -24,6 +24,8 @@ export interface LiveProductMeta {
     availableOnline: number;
     lowStockThreshold?: number;
     inStock: boolean;
+    /** Strictly populated only in dev-only draft preview mode; never on public storefront. */
+    previewPhysicalStock?: number;
   }>;
 }
 

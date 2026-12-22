@@ -219,14 +219,14 @@ export function WishlistProductCard({
     : product
     ? product.price * 100
     : 0;
-  const priceInr = Math.round(livePricePaise / 100);
+  const priceInr = (livePricePaise / 100);
 
   const compareCandidatePaise =
     live?.compareAtPricePaise ??
     (product?.compareAtPrice ? product.compareAtPrice * 100 : null);
   const compareAtInr =
     compareCandidatePaise && compareCandidatePaise > livePricePaise
-      ? Math.round(compareCandidatePaise / 100)
+      ? (compareCandidatePaise / 100)
       : null;
   const discountPct = compareAtInr
     ? Math.round(((compareAtInr - priceInr) / compareAtInr) * 100)
@@ -376,6 +376,7 @@ export function WishlistProductCard({
             {imageSrc ? (
               <Image
                 src={imageSrc}
+                unoptimized={/^https?:\/\//i.test(imageSrc)}
                 alt={`${product.brand} ${product.name}`}
                 fill
                 sizes="(max-width: 374px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 30vw, 280px"

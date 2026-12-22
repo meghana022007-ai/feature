@@ -90,6 +90,7 @@ function StaticCollectionShell({ slug }: { slug: string }) {
                 {product.front ? (
                   <Image
                     src={product.front}
+                    unoptimized={/^https?:\/\//i.test(product.front)}
                     alt={`${product.brand} ${product.name} (${product.specs.weight}, ${product.specs.balance})`}
                     width={320}
                     height={320}
@@ -148,8 +149,8 @@ async function CollectionContent({
   let jsonLdProducts = getProductsByCategory(cat);
 
   if (!isStaticExport) {
-    const dbProducts = await listPublishedStorefrontProducts().catch(() => null);
-    if (dbProducts && dbProducts.length > 0) {
+    const dbProducts = await listPublishedStorefrontProducts({ allowPreview: true }).catch(() => null);
+    if (dbProducts !== null) {
       initialPool = dbProducts;
       jsonLdProducts = dbProducts
         .filter((p) => p.category === cat)
@@ -160,9 +161,9 @@ async function CollectionContent({
           series: p.series,
           category: cat,
           description: p.description,
-          price: Math.round(p.pricePaise / 100),
+          price: p.pricePaise / 100,
           compareAtPrice: p.compareAtPricePaise
-            ? Math.round(p.compareAtPricePaise / 100)
+            ? p.compareAtPricePaise / 100
             : undefined,
           front: p.images[0] ?? "",
           back: p.images[1] ?? p.images[0] ?? "",
@@ -173,7 +174,13 @@ async function CollectionContent({
             weight: p.specs.weight,
             balance: p.specs.balance,
             flex: p.specs.flex,
-            level: "Intermediate" as const,
+            level:
+              p.specs.level === "Beginner" ||
+              p.specs.level === "Intermediate" ||
+              p.specs.level === "Advanced" ||
+              p.specs.level === "Pro"
+                ? p.specs.level
+                : ("" as const),
           },
           theme: "light" as const,
           badges: p.badges,

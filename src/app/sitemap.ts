@@ -2,8 +2,17 @@ import type { MetadataRoute } from "next";
 import { BUYING_GUIDES } from "@/data/guides";
 import { PRODUCTS } from "@/data/products";
 import { absoluteUrl } from "@/lib/seo";
+import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+function toBrandSlug(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths: Array<{
     path: string;
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
@@ -15,6 +24,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/collections/bags", changeFrequency: "weekly", priority: 0.85 },
     { path: "/collections/apparel", changeFrequency: "weekly", priority: 0.8 },
     { path: "/collections/accessories", changeFrequency: "weekly", priority: 0.85 },
+    { path: "/brands", changeFrequency: "weekly", priority: 0.8 },
+    { path: "/offers", changeFrequency: "daily", priority: 0.8 },
     { path: "/guides", changeFrequency: "weekly", priority: 0.85 },
     { path: "/racket-finder", changeFrequency: "weekly", priority: 0.8 },
     { path: "/court-kit-builder", changeFrequency: "weekly", priority: 0.8 },
@@ -38,6 +49,31 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly",
     priority: guide.featured ? 0.85 : 0.8,
   }));
+
+  const isStaticExport = process.env.GITHUB_PAGES === "true";
+  const skipLocalPgliteDuringBuild =
+    process.env.NEXT_PHASE === "phase-production-build" && !process.env.DATABASE_URL;
+  if (!isStaticExport && !skipLocalPgliteDuringBuild) {
+    try {
+      const liveProducts = await listPublishedStorefrontProducts({ allowPreview: false });
+      const brandSlugs = Array.from(
+        new Set(liveProducts.map((p) => toBrandSlug(p.brand)).filter(Boolean))
+      );
+      const brandEntries: MetadataRoute.Sitemap = brandSlugs.map((slug) => ({
+        url: absoluteUrl(`/brands/${slug}`),
+        changeFrequency: "weekly",
+        priority: 0.75,
+      }));
+      const productEntries: MetadataRoute.Sitemap = liveProducts.map((product) => ({
+        url: absoluteUrl(`/products/${product.slug}`),
+        changeFrequency: "weekly",
+        priority: product.badges.length > 0 ? 0.85 : 0.75,
+      }));
+      return [...staticEntries, ...brandEntries, ...guideEntries, ...productEntries];
+    } catch {
+      // Fall through to static seed only if database is unreachable during build
+    }
+  }
 
   const productEntries: MetadataRoute.Sitemap = PRODUCTS.map((product) => ({
     url: absoluteUrl(`/products/${product.slug}`),

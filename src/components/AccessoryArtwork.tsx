@@ -32,6 +32,7 @@ export function AccessoryArtwork({
     return (
       <Image
         src={src}
+        unoptimized={/^https?:\/\//i.test(src)}
         alt={descriptiveAlt}
         width={priority ? 640 : 360}
         height={priority ? 640 : 360}
@@ -135,6 +136,23 @@ export function AccessoryArtwork({
         <line x1="70" y1="98" x2="110" y2="98" />
         <line x1="70" y1="110" x2="110" y2="110" />
       </svg>
+    );
+  }
+
+  if (product.category === "racquets" || product.category === "shoes" || product.category === "bags" || product.category === "apparel" || !product.slug.includes("bottle")) {
+    return (
+      <div
+        role="img"
+        aria-label={product.name}
+        className={`${className} flex flex-col items-center justify-center gap-2 text-center select-none px-4`}
+      >
+        <span className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#475569]">
+          {product.brand}
+        </span>
+        <span className="text-[11px] font-medium text-[#64748B]">
+          Image pending verification
+        </span>
+      </div>
     );
   }
 

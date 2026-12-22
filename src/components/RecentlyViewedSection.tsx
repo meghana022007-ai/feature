@@ -70,6 +70,7 @@ export function RecentlyViewedSection({
               {item.front ? (
                 <Image
                   src={item.front}
+                  unoptimized={/^https?:\/\//i.test(item.front)}
                   alt={`${item.brand} ${item.name} (${item.specs.weight}, ${item.specs.balance})`}
                   fill
                   sizes="96px"

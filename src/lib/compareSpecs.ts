@@ -1,4 +1,5 @@
-import { formatINR, type Product } from "@/data/products";
+import { type Product } from "@/data/products";
+import { formatInrSmart } from "@/lib/format";
 import {
   type FilterableProduct,
   type FilterableVariant,
@@ -283,7 +284,7 @@ export function buildComparisonMatrix(
       getCompareCategoryLabel(getCompareCategoryKind(p))
     ),
     makeRow("price", "Selling price", items, (p) =>
-      formatINR(Math.round(p.pricePaise / 100))
+      formatInrSmart(p.pricePaise)
     ),
     makeRow("availability", "Availability", items, (p) =>
       getFriendlyAvailabilityLabel(p).label
@@ -511,7 +512,12 @@ export function buildComparisonMatrix(
             const mat = firstCol.includes("/")
               ? firstCol.split("/")[0].trim()
               : "";
-            const combined = [mat, p.specs.flex].filter(Boolean);
+            const combined = [
+              p.specs.featherType,
+              p.specs.corkType ? `${p.specs.corkType} cork` : "",
+              mat,
+              p.specs.flex,
+            ].filter(Boolean);
             return combined.length > 0
               ? Array.from(new Set(combined)).join(" · ")
               : "Not specified";
@@ -524,7 +530,8 @@ export function buildComparisonMatrix(
           items,
           (p) => {
             const speeds = getUniqueVariantSizes(p);
-            return speeds.length > 0 ? speeds.join(", ") : "Not specified";
+            if (speeds.length > 0) return speeds.join(", ");
+            return p.specs.speed?.trim() || "Not specified";
           },
           mask
         ),
@@ -576,7 +583,7 @@ export function buildComparisonMatrix(
           "string_gauge",
           "Gauge",
           items,
-          (p) => p.specs.weight || "Not specified",
+          (p) => p.specs.gauge?.trim() || p.specs.weight || "Not specified",
           mask
         ),
         makeRow(
@@ -591,6 +598,7 @@ export function buildComparisonMatrix(
           "Length",
           items,
           (p) => {
+            if (p.specs.length?.trim()) return p.specs.length.trim();
             const rawSize = p.variants[0]?.sizeLabel || "";
             if (!rawSize) return "Not specified";
             if (rawSize.includes("×")) {

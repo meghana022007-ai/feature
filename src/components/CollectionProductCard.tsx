@@ -12,7 +12,10 @@ import {
   Star,
 } from "lucide-react";
 import { PRODUCTS, Product, formatINR } from "@/data/products";
-import { FilterableProduct } from "@/lib/collectionFilter";
+import {
+  FilterableProduct,
+  mapFilterableToQuickViewProduct,
+} from "@/lib/collectionFilter";
 import { useMotionContext } from "@/providers/MotionProvider";
 import { TransitionLink } from "@/components/TransitionLink";
 import { AccessoryArtwork } from "@/components/AccessoryArtwork";
@@ -35,35 +38,35 @@ interface CategoryVisualConfig {
 
 const CATEGORY_VISUAL_CONFIG: Record<string, CategoryVisualConfig> = {
   racquets: {
-    stageAspectClass: "aspect-[10/11]",
-    stagePaddingClass: "p-3 sm:p-3.5",
+    stageAspectClass: "aspect-square",
+    stagePaddingClass: "p-3 sm:p-4",
     noun: "Badminton Racket",
   },
   shoes: {
     stageAspectClass: "aspect-[5/4]",
-    stagePaddingClass: "p-2.5 sm:p-3",
+    stagePaddingClass: "px-3 pt-11 pb-11 sm:px-4 sm:pt-12 sm:pb-11",
     noun: "Badminton Court Shoes",
   },
   bags: {
     stageAspectClass: "aspect-[5/4]",
-    stagePaddingClass: "p-2.5 sm:p-3",
+    stagePaddingClass: "px-3 pt-11 pb-11 sm:px-4 sm:pt-12 sm:pb-11",
     noun: "Badminton Kit Bag",
   },
   apparel: {
     stageAspectClass: "aspect-square",
-    stagePaddingClass: "p-3 sm:p-3.5",
+    stagePaddingClass: "px-3 pt-11 pb-11 sm:px-4 sm:pt-12 sm:pb-11",
     noun: "Badminton Apparel",
   },
   accessories: {
     stageAspectClass: "aspect-square",
-    stagePaddingClass: "p-3 sm:p-3.5",
+    stagePaddingClass: "px-3 pt-11 pb-11 sm:px-4 sm:pt-12 sm:pb-11",
     noun: "Badminton Accessory",
   },
 };
 
 const DEFAULT_VISUAL_CONFIG: CategoryVisualConfig = {
   stageAspectClass: "aspect-square",
-  stagePaddingClass: "p-3 sm:p-3.5",
+  stagePaddingClass: "px-3 pt-11 pb-11 sm:px-4 sm:pt-12 sm:pb-11",
   noun: "Badminton Equipment",
 };
 
@@ -177,13 +180,13 @@ export function CollectionProductCard({
 
   // Override aspect ratio for search results (uniform aspect-square)
   const displayAspect = uniformImageAspect ? "aspect-square" : visual.stageAspectClass;
-  const displayPadding = uniformImageAspect ? "p-3 sm:p-3.5" : visual.stagePaddingClass;
+  const displayPadding = uniformImageAspect ? "px-3 pt-11 pb-11 sm:px-4 sm:pt-12 sm:pb-11" : visual.stagePaddingClass;
 
-  const priceInr = Math.round(product.pricePaise / 100);
+  const priceInr = (product.pricePaise / 100);
   const compareInr =
     product.compareAtPricePaise &&
     product.compareAtPricePaise > product.pricePaise
-      ? Math.round(product.compareAtPricePaise / 100)
+      ? (product.compareAtPricePaise / 100)
       : null;
   const discountPct = compareInr
     ? Math.round(((compareInr - priceInr) / compareInr) * 100)
@@ -196,12 +199,18 @@ export function CollectionProductCard({
     product.variants.find((v) => v.inStock) ?? product.variants[0];
   const isAvailable =
     product.inStock && (defaultVariant ? defaultVariant.inStock : true);
+  const isDraftPreview = product.badges.includes("PREVIEW · DRAFT");
+  const previewPhysicalTotal = isDraftPreview
+    ? product.variants.reduce((s, v) => s + (v.previewPhysicalStock ?? 0), 0)
+    : null;
 
   const specChips = getCategorySpecChips(product);
 
+  const displayTitle = product.name.toLowerCase().startsWith(product.brand.toLowerCase())
+    ? product.name
+    : `${product.brand} ${product.name}`;
   const altText = [
-    product.brand,
-    product.name,
+    displayTitle,
     visual.noun,
     specChips.length > 0 ? `(${specChips.join(", ")})` : "",
   ]
@@ -229,10 +238,15 @@ export function CollectionProductCard({
   };
 
   return (
-    <article className="group h-full rounded-2xl border border-[#111C28]/[0.1] bg-white text-[#111C28] hover:border-[#111C28]/[0.24] hover:shadow-[0_12px_28px_rgba(17,28,40,0.07)] transition-all duration-200 flex flex-col overflow-hidden">
-      {/* 1. Product Image Stage (Category-proportioned cool-grey backdrop) */}
+    <article
+      data-product-slug={product.slug}
+      className="group h-full rounded-2xl border border-[#111C28]/[0.1] bg-white text-[#111C28] hover:border-[#111C28]/[0.24] hover:shadow-[0_12px_28px_rgba(17,28,40,0.07)] transition-all duration-200 flex flex-col overflow-hidden"
+    >
+      {/* 1. Product Image Stage (Pure white studio stage when photo exists, soft tint for placeholders) */}
       <div
-        className={`relative ${displayAspect} w-full bg-[#F2F4F7] border-b border-[#111C28]/[0.06] overflow-hidden`}
+        className={`relative ${displayAspect} w-full ${
+          imageSrc ? "bg-white" : "bg-[#F5F6F8]"
+        } border-b border-[#111C28]/[0.06] overflow-hidden`}
       >
         {/* Verified Discount Badge (Upper-Left) */}
         {discountPct && discountPct > 0 && (
@@ -241,24 +255,46 @@ export function CollectionProductCard({
           </span>
         )}
 
-        {/* Wishlist Control (Upper-Right) */}
-        <button
-          type="button"
-          onClick={() => onToggleWishlist(product.slug)}
-          aria-label={
-            isWishlisted
-              ? `Remove ${product.name} from wishlist`
-              : `Save ${product.name} to wishlist`
-          }
-          aria-pressed={isWishlisted}
-          className={`absolute top-2.5 right-2.5 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center transition-colors ${
-            isWishlisted
-              ? "bg-[#111C28] text-white border-[#111C28]"
-              : "bg-white/95 border-[#111C28]/12 text-[#111C28]/75 hover:border-[#111C28] hover:text-[#111C28]"
-          }`}
-        >
-          <Heart size={15} fill={isWishlisted ? "currentColor" : "none"} />
-        </button>
+        {/* Top-Right Controls: Wishlist (+ Quick View for rackets so bottom-right stays 100% clear for the handle) */}
+        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 flex items-center gap-1 sm:gap-1.5">
+          {product.category.toLowerCase() === "racquets" && onQuickView && (
+            <button
+              type="button"
+              onClick={() =>
+                onQuickView(
+                  fallback ?? mapFilterableToQuickViewProduct(product),
+                  product.slug
+                )
+              }
+              title={`Quick view ${product.name}`}
+              aria-label={`Quick view ${product.name}`}
+              className="w-7 h-7 sm:w-9 sm:h-9 rounded-full border border-[#111C28]/12 bg-white/95 text-[#111C28]/75 hover:border-[#111C28] hover:text-[#111C28] flex items-center justify-center transition-colors"
+            >
+              <Eye size={13} className="sm:w-[15px] sm:h-[15px]" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onToggleWishlist(product.slug)}
+            aria-label={
+              isWishlisted
+                ? `Remove ${product.name} from wishlist`
+                : `Save ${product.name} to wishlist`
+            }
+            aria-pressed={isWishlisted}
+            className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center transition-colors ${
+              isWishlisted
+                ? "bg-[#111C28] text-white border-[#111C28]"
+                : "bg-white/95 border-[#111C28]/12 text-[#111C28]/75 hover:border-[#111C28] hover:text-[#111C28]"
+            }`}
+          >
+            <Heart
+              size={13}
+              className="sm:w-[15px] sm:h-[15px]"
+              fill={isWishlisted ? "currentColor" : "none"}
+            />
+          </button>
+        </div>
 
         {/* Centered Product Image or Verified Vector Artwork */}
         <TransitionLink
@@ -266,18 +302,35 @@ export function CollectionProductCard({
           aria-label={`View ${product.brand} ${product.name}`}
           className={`block w-full h-full ${displayPadding}`}
         >
-          <div className="relative w-full h-full flex items-center justify-center">
+          <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
             {imageSrc ? (
-              <Image
-                src={imageSrc}
-                alt={altText}
-                fill
-                sizes="(max-width: 374px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 30vw, 280px"
-                loading="lazy"
-                quality={85}
-                draggable={false}
-                className="object-contain object-center transition-transform duration-300 ease-out group-hover:scale-[1.05]"
-              />
+              <div className="relative w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.05]">
+                <Image
+                  src={imageSrc}
+                  alt={altText}
+                  fill
+                  unoptimized={/^https?:\/\//i.test(imageSrc)}
+                  sizes="(max-width: 374px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 30vw, 280px"
+                  loading="lazy"
+                  quality={85}
+                  draggable={false}
+                  style={
+                    product.devImageTransform
+                      ? {
+                          transform: `${
+                            product.devImageTransform.rotateDeg
+                              ? `rotate(${product.devImageTransform.rotateDeg}deg) `
+                              : ""
+                          }scale(${product.devImageTransform.scale ?? 1})`,
+                          ...(product.devImageTransform.whiteLift
+                            ? { filter: "brightness(1.06) contrast(1.05)" }
+                            : {}),
+                        }
+                      : undefined
+                  }
+                  className="object-contain object-center"
+                />
+              </div>
             ) : fallback ? (
               <AccessoryArtwork
                 product={fallback}
@@ -321,11 +374,14 @@ export function CollectionProductCard({
           </button>
         )}
 
-        {onQuickView && (
+        {product.category.toLowerCase() !== "racquets" && onQuickView && (
           <button
             type="button"
             onClick={() =>
-              fallback ? onQuickView(fallback, product.slug) : undefined
+              onQuickView(
+                fallback ?? mapFilterableToQuickViewProduct(product),
+                product.slug
+              )
             }
             title={`Quick view ${product.name}`}
             aria-label={`Quick view ${product.name}`}
@@ -349,16 +405,34 @@ export function CollectionProductCard({
             </span>
             <span
               className={`inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-medium shrink-0 ${
-                isAvailable ? "text-emerald-700" : "text-[#64748B]"
+                isDraftPreview
+                  ? "text-amber-700"
+                  : isAvailable
+                  ? "text-emerald-700"
+                  : "text-[#64748B]"
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isAvailable ? "bg-emerald-600" : "bg-[#94A3B8]"
+                  isDraftPreview
+                    ? "bg-amber-500"
+                    : isAvailable
+                    ? "bg-emerald-600"
+                    : "bg-[#94A3B8]"
                 }`}
                 aria-hidden="true"
               />
-              {isAvailable ? "In stock" : "Out of stock"}
+              {isDraftPreview
+                ? previewPhysicalTotal === 0 || previewPhysicalTotal === null
+                  ? "Out of stock"
+                  : previewPhysicalTotal === 1
+                  ? "Only 1 left"
+                  : previewPhysicalTotal === 2
+                  ? "Only 2 left"
+                  : `Stock: ${previewPhysicalTotal} units`
+                : isAvailable
+                ? "In stock"
+                : "Out of stock"}
             </span>
           </div>
 
@@ -436,6 +510,8 @@ export function CollectionProductCard({
                   <ShoppingBag size={14} strokeWidth={1.9} />
                   <span>Add to bag</span>
                 </>
+              ) : isDraftPreview ? (
+                <span>Preview only</span>
               ) : (
                 <span>Out of stock</span>
               )}

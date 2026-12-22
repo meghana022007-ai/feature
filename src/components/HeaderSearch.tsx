@@ -989,6 +989,7 @@ export function HeaderSearch({
                                 ) : product.images[0] ? (
                                   <Image
                                     src={product.images[0]}
+                                    unoptimized={/^https?:\/\//i.test(product.images[0])}
                                     alt={`${product.brand} ${product.name}`}
                                     width={56}
                                     height={56}
