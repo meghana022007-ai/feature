@@ -75,3 +75,4 @@ next-env.d.ts
 
 # IDE metadata
 .idea/
+/catalogue-workspace/
