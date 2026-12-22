@@ -16,11 +16,8 @@ if (typeof window !== "undefined") {
 export function HeroSlot() {
   const { reducedMotion, refreshThemeTriggers } = useMotionContext();
   const [heroInView, setHeroInView] = useState(true);
-  const [curtainDone, setCurtainDone] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const curtainLeftRef = useRef<HTMLDivElement | null>(null);
-  const curtainRightRef = useRef<HTMLDivElement | null>(null);
   const wordingLeftRef = useRef<HTMLSpanElement | null>(null);
   const wordingRightRef = useRef<HTMLSpanElement | null>(null);
   const shuttleScrollRef = useRef<HTMLDivElement | null>(null);
@@ -46,41 +43,6 @@ export function HeroSlot() {
       io.disconnect();
     };
   }, [refreshThemeTriggers]);
-
-  // Entrance curtain slide: twin frosted panels part outward to reveal the hero stage
-  useEffect(() => {
-    if (reducedMotion || curtainDone) return;
-    const left = curtainLeftRef.current;
-    const right = curtainRightRef.current;
-    if (!left || !right) return;
-
-    const tl = gsap.timeline({
-      delay: 0.12,
-      onComplete: () => setCurtainDone(true),
-    });
-
-    tl.to(
-      left,
-      {
-        xPercent: -102,
-        duration: 0.95,
-        ease: "power3.inOut",
-      },
-      0
-    ).to(
-      right,
-      {
-        xPercent: 102,
-        duration: 0.95,
-        ease: "power3.inOut",
-      },
-      0
-    );
-
-    return () => {
-      tl.kill();
-    };
-  }, [reducedMotion, curtainDone]);
 
   // Scrubbed horizontal split: "FEAT" glides left, "HERS" glides right as shuttle lifts
   useEffect(() => {
@@ -195,31 +157,6 @@ export function HeroSlot() {
         onPointerLeave={handlePointerLeave}
         className={`hero-stage-shell relative w-full min-h-[536px] min-[375px]:min-h-[min(520px,86svh)] min-[375px]:h-[clamp(500px,86svh,680px)] sm:h-[clamp(600px,88svh,820px)] lg:min-h-[580px] lg:h-[clamp(580px,91svh,900px)] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] overflow-hidden bg-[#CBE0F0] shadow-[0_24px_70px_rgba(17,28,40,0.08)] border border-[#BBD4E8]/60 flex flex-col justify-between`}
       >
-        {/* ─── ENTRANCE CURTAIN PANELS (slide outward on mount) ─── */}
-        {!reducedMotion && !curtainDone && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-40 flex overflow-hidden"
-          >
-            <div
-              ref={curtainLeftRef}
-              className="h-full w-1/2 bg-[#162332] border-r border-white/15 will-change-transform"
-              style={{
-                background:
-                  "linear-gradient(135deg, #111C28 0%, #1E2E3E 100%)",
-              }}
-            />
-            <div
-              ref={curtainRightRef}
-              className="h-full w-1/2 bg-[#162332] border-l border-white/15 will-change-transform"
-              style={{
-                background:
-                  "linear-gradient(225deg, #111C28 0%, #1E2E3E 100%)",
-              }}
-            />
-          </div>
-        )}
-
         {/* ─── LAYER 1: PALE BLUE SKY, SNOWY PEAKS & CLOUD SEA ─── */}
         <div
           ref={skyParallaxRef}
