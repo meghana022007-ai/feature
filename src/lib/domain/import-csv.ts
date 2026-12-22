@@ -85,6 +85,11 @@ export const ImportRowSchema = z.object({
     .number()
     .int("Stock quantity must be a whole integer")
     .nonnegative("Stock quantity cannot be negative"),
+  onlineAllocation: z.coerce
+    .number()
+    .int("Online allocation must be a whole integer")
+    .nonnegative("Online allocation cannot be negative")
+    .optional(),
   safetyBuffer: z.coerce.number().int().nonnegative().optional(),
   lowStockThreshold: z.coerce.number().int().nonnegative().optional(),
   hsnCode: z
@@ -111,6 +116,15 @@ export const ImportRowSchema = z.object({
   description: z.string().trim().max(4000).optional(),
   highlights: z.array(z.string().trim().min(1).max(200)).max(12).optional(),
   specs: ImportSpecsSchema.optional(),
+  /** Private internal research / rights metadata kept separate from customer-facing specs. */
+  internalMeta: z
+    .object({
+      rawNameBackup: z.string().trim().max(240).optional(),
+      imageRightsStatus: z.string().trim().max(120).optional(),
+      previousUnverifiedImages: z.array(z.string().trim().max(500)).max(20).optional(),
+    })
+    .passthrough()
+    .optional(),
   images: z.array(z.string().refine(isSafeUrl, "Invalid image URL.")).max(10).optional(),
   seoTitle: z.string().trim().max(160).optional(),
   seoDescription: z.string().trim().max(320).optional(),

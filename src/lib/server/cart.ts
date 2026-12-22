@@ -4,6 +4,8 @@ import type { AppDb } from "@/db";
 import * as schema from "@/db/schema";
 import type { StoredCartStringingJson } from "@/db/schema";
 import { PRODUCTS } from "@/data/products";
+import { isDevPreviewBuyableEnabled } from "@/lib/server/catalog-preview";
+import { getDevReferenceImageUrl } from "@/lib/server/dev-reference-images";
 import {
   buildTensionOptionsInRange,
   getPublishedStringCatalog,
@@ -207,7 +209,8 @@ export async function revalidateCartItems(
         ? allProducts.find((p) => p.id === skuVariant.productId)
         : undefined);
 
-    if (!dbProduct || dbProduct.status !== "published") {
+    const allowDraftSandbox = isDevPreviewBuyableEnabled();
+    if (!dbProduct || (dbProduct.status !== "published" && !(allowDraftSandbox && dbProduct.status === "draft"))) {
       hasBlockingIssues = true;
       revalidated.push({
         index,
@@ -250,11 +253,11 @@ export async function revalidateCartItems(
     }
 
     const rawVars = variantsByProduct.get(dbProduct.id) ?? [];
+    const isDraftSandboxItem = dbProduct.status === "draft" && allowDraftSandbox;
     const availableVariants: RevalidatedVariantOption[] = rawVars.map((v) => {
-      const avail = Math.max(
-        0,
-        v.onlineAllocation - v.safetyBuffer - v.reservedStock
-      );
+      const avail = isDraftSandboxItem
+        ? Math.max(0, v.physicalStock - v.reservedStock)
+        : Math.max(0, v.onlineAllocation - v.safetyBuffer - v.reservedStock);
       return {
         id: v.id,
         sku: v.sku,
@@ -290,6 +293,7 @@ export async function revalidateCartItems(
     const resolvedImage =
       staticColour?.front ||
       dbProduct.images?.[0] ||
+      (isDraftSandboxItem ? getDevReferenceImageUrl(dbProduct.slug) : null) ||
       staticFallback?.front ||
       "";
 

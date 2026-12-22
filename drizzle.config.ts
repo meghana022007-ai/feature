@@ -5,7 +5,7 @@ import { defineConfig } from "drizzle-kit";
 function loadEnvFileIfPresent(filename: string) {
   const filePath = path.resolve(process.cwd(), filename);
   if (!fs.existsSync(filePath)) return;
-  const raw = fs.readFileSync(filePath, "utf8");
+  const raw = fs.readFileSync(filePath, "utf8").replace(/^\uFEFF/, "");
   for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;

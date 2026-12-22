@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -194,6 +195,13 @@ export interface ProductSpecsJson {
   variantTensionLimits?: Record<string, VariantTensionBound>;
   externalRef?: string;
   taxConfirmed?: boolean;
+  /** Internal research / compliance metadata — never exposed in storefront APIs. */
+  internalMeta?: {
+    rawNameBackup?: string;
+    imageRightsStatus?: string;
+    previousUnverifiedImages?: string[];
+    [key: string]: unknown;
+  };
 }
 
 export interface OrderItemCustomizationSnapshot {
@@ -425,72 +433,86 @@ export interface CartKitContextJson {
   kitName?: string;
 }
 
-export const orders = pgTable("orders", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  orderNumber: text("order_number").notNull().unique(),
-  checkoutRef: text("checkout_ref"),
-  idempotencyKey: text("idempotency_key").unique(),
-  sessionScope: text("session_scope"),
-  customerId: uuid("customer_id").references(() => users.id, {
-    onDelete: "set null",
-  }),
-  customerName: text("customer_name").notNull(),
-  customerEmail: text("customer_email").notNull(),
-  customerPhone: text("customer_phone").notNull(),
-  shippingAddress: jsonb("shipping_address").$type<AddressSnapshot>().notNull(),
-  billingAddress: jsonb("billing_address").$type<AddressSnapshot>(),
-  status: orderStatusEnum("status").notNull().default("pending_payment"),
-  paymentMethod: paymentMethodEnum("payment_method").notNull(),
-  paymentStatus: paymentStatusEnum("payment_status")
-    .notNull()
-    .default("pending"),
-  paymentGatewayRef: text("payment_gateway_ref"),
-  appliedCouponId: uuid("applied_coupon_id"),
-  couponCode: text("coupon_code"),
-  couponReleased: boolean("coupon_released").notNull().default(false),
-  subtotalPaise: integer("subtotal_paise").notNull(),
-  gstPaise: integer("gst_paise").notNull().default(0),
-  shippingPaise: integer("shipping_paise").notNull().default(0),
-  discountPaise: integer("discount_paise").notNull().default(0),
-  totalPaise: integer("total_paise").notNull(),
-  refundedPaise: integer("refunded_paise").notNull().default(0),
-  billingSyncStatus: billingSyncStatusEnum("billing_sync_status")
-    .notNull()
-    .default("manual_pending"),
-  billingInvoiceNumber: text("billing_invoice_number"),
-  billingInvoiceUrl: text("billing_invoice_url"),
-  courierName: text("courier_name"),
-  trackingNumber: text("tracking_number"),
-  notes: text("notes"),
-  reservedUntil: timestamp("reserved_until", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderNumber: text("order_number").notNull().unique(),
+    checkoutRef: text("checkout_ref"),
+    idempotencyKey: text("idempotency_key").unique(),
+    sessionScope: text("session_scope"),
+    customerId: uuid("customer_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    customerName: text("customer_name").notNull(),
+    customerEmail: text("customer_email").notNull(),
+    customerPhone: text("customer_phone").notNull(),
+    shippingAddress: jsonb("shipping_address").$type<AddressSnapshot>().notNull(),
+    billingAddress: jsonb("billing_address").$type<AddressSnapshot>(),
+    status: orderStatusEnum("status").notNull().default("pending_payment"),
+    paymentMethod: paymentMethodEnum("payment_method").notNull(),
+    paymentStatus: paymentStatusEnum("payment_status")
+      .notNull()
+      .default("pending"),
+    paymentGatewayRef: text("payment_gateway_ref"),
+    appliedCouponId: uuid("applied_coupon_id"),
+    couponCode: text("coupon_code"),
+    couponReleased: boolean("coupon_released").notNull().default(false),
+    subtotalPaise: integer("subtotal_paise").notNull(),
+    gstPaise: integer("gst_paise").notNull().default(0),
+    shippingPaise: integer("shipping_paise").notNull().default(0),
+    discountPaise: integer("discount_paise").notNull().default(0),
+    totalPaise: integer("total_paise").notNull(),
+    refundedPaise: integer("refunded_paise").notNull().default(0),
+    billingSyncStatus: billingSyncStatusEnum("billing_sync_status")
+      .notNull()
+      .default("manual_pending"),
+    billingInvoiceNumber: text("billing_invoice_number"),
+    billingInvoiceUrl: text("billing_invoice_url"),
+    courierName: text("courier_name"),
+    trackingNumber: text("tracking_number"),
+    notes: text("notes"),
+    reservedUntil: timestamp("reserved_until", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("orders_created_idx").on(table.createdAt),
+    index("orders_status_payment_idx").on(table.status, table.paymentStatus),
+  ]
+);
 
-export const orderItems = pgTable("order_items", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  orderId: uuid("order_id")
-    .notNull()
-    .references(() => orders.id, { onDelete: "cascade" }),
-  variantId: uuid("variant_id").references(() => productVariants.id, {
-    onDelete: "set null",
-  }),
-  sku: text("sku").notNull(),
-  productName: text("product_name").notNull(),
-  variantLabel: text("variant_label").notNull(),
-  hsnCode: text("hsn_code").notNull().default("9506"),
-  gstRateBps: integer("gst_rate_bps").notNull().default(1800),
-  quantity: integer("quantity").notNull(),
-  unitPricePaise: integer("unit_price_paise").notNull(),
-  costPricePaise: integer("cost_price_paise"),
-  gstPaise: integer("gst_paise").notNull().default(0),
-  totalPaise: integer("total_paise").notNull(),
-  customizationJson: jsonb("customization_json").$type<OrderItemCustomizationSnapshot | null>(),
-});
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id").references(() => productVariants.id, {
+      onDelete: "set null",
+    }),
+    sku: text("sku").notNull(),
+    productName: text("product_name").notNull(),
+    variantLabel: text("variant_label").notNull(),
+    hsnCode: text("hsn_code").notNull().default("9506"),
+    gstRateBps: integer("gst_rate_bps").notNull().default(1800),
+    quantity: integer("quantity").notNull(),
+    unitPricePaise: integer("unit_price_paise").notNull(),
+    costPricePaise: integer("cost_price_paise"),
+    gstPaise: integer("gst_paise").notNull().default(0),
+    totalPaise: integer("total_paise").notNull(),
+    customizationJson: jsonb("customization_json").$type<OrderItemCustomizationSnapshot | null>(),
+  },
+  (table) => [
+    index("order_items_order_idx").on(table.orderId),
+    index("order_items_variant_idx").on(table.variantId),
+  ]
+);
 
 export interface HsnRateSettingJson {
   hsnCode: string;
@@ -768,7 +790,12 @@ export const notifications = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("notifications_order_idx").on(table.orderId)]
+  (table) => [
+    index("notifications_order_idx").on(table.orderId),
+    uniqueIndex("notifications_dedupe_uidx")
+      .on(table.dedupeKey)
+      .where(sql`${table.dedupeKey} IS NOT NULL`),
+  ]
 );
 
 export interface ShipmentEventJson {

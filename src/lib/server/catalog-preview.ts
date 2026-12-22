@@ -24,6 +24,18 @@ export function isEnvDevCataloguePreviewFlagSet(): boolean {
 }
 
 /**
+ * Strictly opt-in local development sandbox flag allowing draft preview items
+ * to be added to cart and tested through checkout using real physicalStock - reservedQty.
+ * ALWAYS false in production builds, GitHub Pages exports, or when unset.
+ */
+export function isDevPreviewBuyableEnabled(): boolean {
+  return (
+    isEnvDevCataloguePreviewFlagSet() &&
+    process.env.FEATHERS_DEV_PREVIEW_BUYABLE?.trim().toLowerCase() === "true"
+  );
+}
+
+/**
  * Accepts only loopback hosts (localhost, 127.0.0.1, ::1) with optional port.
  */
 export function isLoopbackHost(rawHost: string | null | undefined): boolean {

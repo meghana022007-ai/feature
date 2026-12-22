@@ -7,6 +7,7 @@ import { getProductRatingSummaryMap } from "@/lib/reviews";
 import {
   PREVIEW_DRAFT_BADGE,
   isCatalogPreviewEnabled,
+  isDevPreviewBuyableEnabled,
 } from "@/lib/server/catalog-preview";
 import { getDevReferenceEntry, getDevReferenceImageUrl } from "@/lib/server/dev-reference-images";
 import { computeAvailableOnline } from "@/lib/server/inventory-math";
@@ -208,11 +209,20 @@ export async function listPublishedStorefrontProducts(
 
   const mapped = publishedProducts.map((p) => {
     const isDraftPreview = previewActive && p.status === "draft";
+    const sandboxBuyable = isDraftPreview && isDevPreviewBuyableEnabled();
     const baseVars = (variantsByProduct.get(p.id) ?? []).map((v) => {
       const dto = toPublicVariantDto(v);
-      return isDraftPreview
-        ? { ...dto, availableOnline: 0, inStock: false, previewPhysicalStock: v.physicalStock }
-        : dto;
+      if (!isDraftPreview) return dto;
+      if (sandboxBuyable) {
+        const sandboxAvail = Math.max(0, v.physicalStock - v.reservedStock);
+        return {
+          ...dto,
+          availableOnline: sandboxAvail,
+          inStock: sandboxAvail > 0,
+          previewPhysicalStock: v.physicalStock,
+        };
+      }
+      return { ...dto, availableOnline: 0, inStock: false, previewPhysicalStock: v.physicalStock };
     });
     const vars = baseVars.map((v) => {
       if (isDraftPreview) return v;
@@ -233,9 +243,10 @@ export async function listPublishedStorefrontProducts(
       }
       return v;
     });
-    const totalAvailable = isDraftPreview
-      ? 0
-      : vars.reduce((s, v) => s + v.availableOnline, 0);
+    const totalAvailable =
+      isDraftPreview && !sandboxBuyable
+        ? 0
+        : vars.reduce((s, v) => s + v.availableOnline, 0);
     const ratingInfo = ratingMap.get(p.id);
     const productPromo = isDraftPreview
       ? { effectivePricePaise: p.pricePaise, promoDiscountPaise: 0, appliedPromotion: null }
@@ -264,7 +275,7 @@ export async function listPublishedStorefrontProducts(
       ? [promoBadge, ...p.badges]
       : p.badges;
     const mergedBadges =
-      isDraftPreview && !baseBadges.includes(PREVIEW_DRAFT_BADGE)
+      isDraftPreview && !sandboxBuyable && !baseBadges.includes(PREVIEW_DRAFT_BADGE)
         ? [PREVIEW_DRAFT_BADGE, ...baseBadges]
         : baseBadges;
 
@@ -309,7 +320,7 @@ export async function listPublishedStorefrontProducts(
       })(),
       variants: vars,
       totalAvailable,
-      inStock: !isDraftPreview && totalAvailable > 0,
+      inStock: (!isDraftPreview || sandboxBuyable) && totalAvailable > 0,
       ratingAverage: ratingInfo ? ratingInfo.ratingAverage : null,
       ratingCount: ratingInfo ? ratingInfo.ratingCount : 0,
       createdAt: p.createdAt ? p.createdAt.toISOString() : null,
@@ -511,8 +522,13 @@ function collapseDuplicatePreviewModels(
   const result: FilterableProduct[] = [];
   const draftGroups = new Map<string, { index: number; members: FilterableProduct[] }>();
 
+  const sandboxBuyableGlobal = isDevPreviewBuyableEnabled();
   for (const item of items) {
-    if (!item.badges.includes(PREVIEW_DRAFT_BADGE)) {
+    const isGroupedCandidate =
+      item.badges.includes(PREVIEW_DRAFT_BADGE) ||
+      (sandboxBuyableGlobal &&
+        item.variants.some((v) => typeof v.previewPhysicalStock === "number"));
+    if (!isGroupedCandidate) {
       result.push(item);
       continue;
     }
@@ -581,6 +597,7 @@ function collapseDuplicatePreviewModels(
 
     const minPricePaise = Math.min(...members.map((m) => m.pricePaise));
     const firstWithImage = sorted.find((m) => m.images.length > 0);
+    const mergedAvail = mergedVariants.reduce((s, v) => s + v.availableOnline, 0);
 
     result[index] = {
       ...primary,
@@ -592,8 +609,8 @@ function collapseDuplicatePreviewModels(
       devImageTransform:
         firstWithImage?.devImageTransform ?? primary.devImageTransform,
       variants: mergedVariants,
-      totalAvailable: 0,
-      inStock: false,
+      totalAvailable: sandboxBuyableGlobal ? mergedAvail : 0,
+      inStock: sandboxBuyableGlobal ? mergedAvail > 0 : false,
     };
   }
 
@@ -713,11 +730,20 @@ export async function getPublishedStorefrontProductBySlug(
     }
   }
 
+  const sandboxBuyableDetail = isDraftPreview && isDevPreviewBuyableEnabled();
   const rawVariants = variants.map((v) => {
     const dto = toPublicVariantDto(v);
-    return isDraftPreview
-      ? { ...dto, availableOnline: 0, inStock: false, previewPhysicalStock: v.physicalStock }
-      : dto;
+    if (!isDraftPreview) return dto;
+    if (sandboxBuyableDetail) {
+      const sandboxAvail = Math.max(0, v.physicalStock - v.reservedStock);
+      return {
+        ...dto,
+        availableOnline: sandboxAvail,
+        inStock: sandboxAvail > 0,
+        previewPhysicalStock: v.physicalStock,
+      };
+    }
+    return { ...dto, availableOnline: 0, inStock: false, previewPhysicalStock: v.physicalStock };
   });
   const publicVariants = rawVariants.map((v) => {
     if (isDraftPreview) return v;
@@ -900,10 +926,14 @@ export async function getPublishedStorefrontProductBySlug(
     specs,
     theme: product.theme === "dark" ? "dark" : "light",
     badges:
-      isDraftPreview && !(product.badges ?? []).includes(PREVIEW_DRAFT_BADGE)
+      isDraftPreview &&
+      !sandboxBuyableDetail &&
+      !(product.badges ?? []).includes(PREVIEW_DRAFT_BADGE)
         ? [PREVIEW_DRAFT_BADGE, ...(product.badges ?? [])]
         : product.badges ?? [],
-    inStock: !isDraftPreview && publicVariants.some((v) => v.inStock),
+    inStock:
+      (!isDraftPreview || sandboxBuyableDetail) &&
+      publicVariants.some((v) => v.inStock),
   };
 
   return {
