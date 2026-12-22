@@ -434,6 +434,12 @@ export function CollectionProductCard({
                   : previewPhysicalTotal === 2
                   ? "Only 2 left"
                   : `Stock: ${previewPhysicalTotal} units`
+                : isAvailable && product.totalAvailable > 0
+                ? product.totalAvailable === 1
+                  ? "Only 1 left"
+                  : product.totalAvailable === 2
+                  ? "Only 2 left"
+                  : `Stock: ${product.totalAvailable} units`
                 : isAvailable
                 ? "In stock"
                 : "Out of stock"}
