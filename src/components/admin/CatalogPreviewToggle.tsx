@@ -10,7 +10,6 @@ export function CatalogPreviewToggle() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (process.env.NODE_ENV === "production") return;
     let cancelled = false;
     fetch("/api/admin/preview", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -26,7 +25,7 @@ export function CatalogPreviewToggle() {
     };
   }, []);
 
-  if (process.env.NODE_ENV === "production" || !available) return null;
+  if (!available) return null;
 
   async function toggle() {
     setBusy(true);
@@ -56,7 +55,7 @@ export function CatalogPreviewToggle() {
       size="sm"
       disabled={busy}
       onClick={toggle}
-      title="Dev-only authenticated draft preview on customer storefront"
+      title="Authenticated draft preview on customer storefront (non-purchasable, noindex)"
     >
       {active ? (
         <>

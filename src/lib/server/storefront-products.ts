@@ -297,7 +297,7 @@ export async function listPublishedStorefrontProducts(
       ...(() => {
         if (p.images.length > 0) return { images: p.images };
         if (isDraftPreview) {
-          const ref = getDevReferenceEntry(p.slug);
+          const ref = getDevReferenceEntry(p.slug, { previewActive: true });
           if (ref) {
             return {
               images: [ref.url],
@@ -829,7 +829,7 @@ export async function getPublishedStorefrontProductBySlug(
       ? siblingImages
       : isDraftPreview
       ? (() => {
-          const ref = getDevReferenceImageUrl(product.slug);
+          const ref = getDevReferenceImageUrl(product.slug, { previewActive: true });
           return ref ? [ref] : [];
         })()
       : staticSeed?.gallery ?? [staticSeed?.front ?? ""].filter(Boolean);

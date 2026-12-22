@@ -8,20 +8,30 @@ import {
   type FilterableProduct,
 } from "@/lib/collectionFilter";
 import { SITE_URL } from "@/lib/seo";
+import { isCatalogPreviewEnabled } from "@/lib/server/catalog-preview";
 import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
-export const metadata: Metadata = {
-  title: "Special Offers | FEATHERS Badminton",
-  description:
-    "Discover special offers and discounted badminton equipment at FEATHERS. Save on premium rackets, shoes, bags and accessories.",
-  metadataBase: new URL(SITE_URL),
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const base: Metadata = {
     title: "Special Offers | FEATHERS Badminton",
     description:
       "Discover special offers and discounted badminton equipment at FEATHERS. Save on premium rackets, shoes, bags and accessories.",
-    type: "website",
-  },
-};
+    metadataBase: new URL(SITE_URL),
+    openGraph: {
+      title: "Special Offers | FEATHERS Badminton",
+      description:
+        "Discover special offers and discounted badminton equipment at FEATHERS. Save on premium rackets, shoes, bags and accessories.",
+      type: "website",
+    },
+  };
+  if (process.env.GITHUB_PAGES !== "true") {
+    await connection();
+    if (await isCatalogPreviewEnabled()) {
+      return { ...base, robots: { index: false, follow: false } };
+    }
+  }
+  return base;
+}
 
 async function OffersContent() {
   const isStaticExport = process.env.GITHUB_PAGES === "true";
