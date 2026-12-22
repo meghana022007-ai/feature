@@ -319,6 +319,7 @@ CREATE INDEX IF NOT EXISTS auth_tokens_user_purpose_idx ON auth_tokens(user_id, 
 ALTER TABLE products ADD COLUMN IF NOT EXISTS subcategory text NOT NULL DEFAULT '';
 ALTER TABLE products ADD COLUMN IF NOT EXISTS highlights jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS model_3d_url text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS catalogue_visible boolean NOT NULL DEFAULT false;
 ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS compare_at_price_paise integer;
 ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS is_archived boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS products_status_category_idx ON products(status, category);

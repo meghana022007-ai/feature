@@ -5,6 +5,7 @@ import { getCurrentSessionRecord, isAdminRole } from "@/lib/auth";
 
 export const CATALOG_PREVIEW_COOKIE = "feathers_catalog_preview";
 export const PREVIEW_DRAFT_BADGE = "PREVIEW · DRAFT";
+export const SHOWCASE_VIEW_ONLY_BADGE = "IN-STORE ONLY";
 
 export function isVercelProductionEnv(): boolean {
   return process.env.VERCEL_ENV?.trim().toLowerCase() === "production";
