@@ -1,7 +1,7 @@
 import { and, count, eq, isNull } from "drizzle-orm";
 import { PRODUCTS } from "@/data/products";
 import { hashPassword } from "@/lib/password";
-import { getDbState, resetCorruptedPgliteState, schema } from "./index";
+import { getDbDriver, getDbState, resetCorruptedPgliteState, schema } from "./index";
 
 const BOOTSTRAP_SQL = `
 DO $$ BEGIN
@@ -1386,9 +1386,15 @@ async function seedDatabaseIfEmpty() {
     }
   }
 
-  // 3. Idempotent seed for demo products and variants from storefront catalog
-  // Never seed demo products in production, or when SKIP_DEMO_SEED=true.
-  if (!isProd && process.env.SKIP_DEMO_SEED !== "true") {
+  // 3. Idempotent seed for demo products and variants from storefront catalog.
+  // Never seed demo products into production, Vercel, when SKIP_DEMO_SEED=true,
+  // or into any PostgreSQL/Neon database unless ALLOW_DEMO_SEED=true is explicitly set.
+  const shouldSeedDemoData =
+    !isProd &&
+    !process.env.VERCEL &&
+    process.env.SKIP_DEMO_SEED !== "true" &&
+    (getDbDriver() === "pglite" || process.env.ALLOW_DEMO_SEED === "true");
+  if (shouldSeedDemoData) {
   const existingProducts = await db
     .select({
       slug: schema.products.slug,
@@ -1513,8 +1519,8 @@ async function seedDatabaseIfEmpty() {
   }
   }
 
-  // 4. Seed realistic sample orders in non-production only if orders table is empty
-  if (!isProd && process.env.SKIP_DEMO_SEED !== "true") {
+  // 4. Seed realistic sample orders only when demo seeding is explicitly enabled
+  if (shouldSeedDemoData) {
     const [{ value: ordersCount }] = await db
       .select({ value: count() })
       .from(schema.orders);
