@@ -1,12 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isEnvDevCataloguePreviewFlagSet } from "@/lib/server/catalog-preview";
+import {
+  isCatalogPreviewAllowedInEnv,
+  isEnvDevCataloguePreviewFlagSet,
+  isVercelProductionEnv,
+} from "@/lib/server/catalog-preview";
 
 export interface DevRefEntry {
   url: string;
-  productPage: string;
-  contentType: string;
-  brandGroup: string;
+  productPage?: string;
+  contentType?: string;
+  brandGroup?: string;
   rotateDeg?: number;
   scale?: number;
   whiteLift?: boolean;
@@ -20,29 +24,48 @@ const g = globalThis as unknown as {
   __feathersDevRefCache?: { loadedAt: number; bySlug: Record<string, DevRefEntry> };
 };
 
+function loadPreviewRefMap(): Record<string, DevRefEntry> {
+  const candidates = [
+    path.join(
+      process.cwd(),
+      "catalogue-workspace",
+      "reports",
+      "verified_live_dev_refs.json"
+    ),
+    path.join(process.cwd(), "data", "catalogue", "preview-reference-images.json"),
+  ];
+  for (const fp of candidates) {
+    if (fs.existsSync(/*turbopackIgnore: true*/ fp)) {
+      const parsed = JSON.parse(
+        fs.readFileSync(/*turbopackIgnore: true*/ fp, "utf8")
+      ) as DevRefFile;
+      if (parsed.bySlug && typeof parsed.bySlug === "object") {
+        return parsed.bySlug;
+      }
+    }
+  }
+  return {};
+}
+
 /**
- * Strictly local development loopback reference image lookup.
- * - ALWAYS returns null in production or when FEATHERS_DEV_CATALOGUE_PREVIEW !== "true".
- * - Reads private gitignored catalogue-workspace/reports/verified_live_dev_refs.json.
- * - NEVER writes files to public/, NEVER mutates the database, NEVER marks images approved.
+ * Preview-only reference image lookup.
+ * - ALWAYS returns null in Vercel Production, GitHub Pages, or when preview is disallowed.
+ * - Requires either local env dev preview OR an explicitly verified previewActive=true session.
+ * - Reads only URL + transform metadata; never writes files to public/ or mutates the database.
  */
-export function getDevReferenceEntry(slug: string): DevRefEntry | null {
-  if (!isEnvDevCataloguePreviewFlagSet()) return null;
+export function getDevReferenceEntry(
+  slug: string,
+  options?: { previewActive?: boolean }
+): DevRefEntry | null {
+  if (isVercelProductionEnv()) return null;
+  if (!isCatalogPreviewAllowedInEnv()) return null;
+  if (!isEnvDevCataloguePreviewFlagSet() && options?.previewActive !== true) {
+    return null;
+  }
   try {
     const now = Date.now();
     if (!g.__feathersDevRefCache || now - g.__feathersDevRefCache.loadedAt > 5_000) {
-      const fp = path.join(
-        process.cwd(),
-        "catalogue-workspace",
-        "reports",
-        "verified_live_dev_refs.json"
-      );
-      if (!fs.existsSync(/*turbopackIgnore: true*/ fp)) {
-        g.__feathersDevRefCache = { loadedAt: now, bySlug: {} };
-      } else {
-        const parsed = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ fp, "utf8")) as DevRefFile;
-        g.__feathersDevRefCache = { loadedAt: now, bySlug: parsed.bySlug ?? {} };
-      }
+      g.__feathersDevRefCache = { loadedAt: now, bySlug: loadPreviewRefMap() };
     }
     const entry = g.__feathersDevRefCache.bySlug[slug];
     return entry?.url && (/^https:\/\//i.test(entry.url) || entry.url.startsWith("/products/"))
@@ -53,6 +76,9 @@ export function getDevReferenceEntry(slug: string): DevRefEntry | null {
   }
 }
 
-export function getDevReferenceImageUrl(slug: string): string | null {
-  return getDevReferenceEntry(slug)?.url ?? null;
+export function getDevReferenceImageUrl(
+  slug: string,
+  options?: { previewActive?: boolean }
+): string | null {
+  return getDevReferenceEntry(slug, options)?.url ?? null;
 }

@@ -7,21 +7,31 @@ import { BrandFeaturedGrid } from "@/components/brands/BrandFeaturedGrid";
 import { TransitionLink } from "@/components/TransitionLink";
 import { getProductsByCategory, type Product } from "@/data/products";
 import { SITE_URL } from "@/lib/seo";
+import { isCatalogPreviewEnabled } from "@/lib/server/catalog-preview";
 import { listCatalogBrands } from "@/lib/server/catalog-taxonomy-service";
 import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
-export const metadata: Metadata = {
-  title: "Brands | FEATHERS Badminton",
-  description:
-    "Discover premium badminton brands and equipment at FEATHERS. Shop Yonex rackets, shoes, bags and accessories.",
-  metadataBase: new URL(SITE_URL),
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const base: Metadata = {
     title: "Brands | FEATHERS Badminton",
     description:
       "Discover premium badminton brands and equipment at FEATHERS. Shop Yonex rackets, shoes, bags and accessories.",
-    type: "website",
-  },
-};
+    metadataBase: new URL(SITE_URL),
+    openGraph: {
+      title: "Brands | FEATHERS Badminton",
+      description:
+        "Discover premium badminton brands and equipment at FEATHERS. Shop Yonex rackets, shoes, bags and accessories.",
+      type: "website",
+    },
+  };
+  if (process.env.GITHUB_PAGES !== "true") {
+    await connection();
+    if (await isCatalogPreviewEnabled()) {
+      return { ...base, robots: { index: false, follow: false } };
+    }
+  }
+  return base;
+}
 
 interface BrandInfo {
   slug: string;
