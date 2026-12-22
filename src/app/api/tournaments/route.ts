@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, connection, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { ensureDbReady } from "@/db/bootstrap";
@@ -18,6 +18,7 @@ const CreateTournamentSchema = z.object({
 });
 
 export async function GET() {
+  await connection();
   await ensureDbReady();
   const db = getDb();
   const items = await db

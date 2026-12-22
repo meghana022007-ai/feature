@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, connection, type NextRequest } from "next/server";
 import { getDb, schema } from "@/db";
 import { ensureDbReady } from "@/db/bootstrap";
 import { calculateShippingQuote } from "@/lib/server/shipping-service";
 
 export async function GET(request: NextRequest) {
+  await connection();
   await ensureDbReady();
   const db = getDb();
 
