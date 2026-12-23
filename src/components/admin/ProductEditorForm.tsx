@@ -60,6 +60,25 @@ const ProductFormSchema = z.object({
 
 type ProductFormValues = z.infer<typeof ProductFormSchema>;
 
+const SUBCATEGORY_OPTIONS: Record<ProductFormValues["category"], string[]> = {
+  racquets: ["Head Heavy", "Head Light", "Even Balance", "Beginner / Junior"],
+  shoes: ["Indoor Court", "Wide Fit", "Junior"],
+  bags: ["Racquet Kit Bag", "Backpack", "Duffle / Tournament Bag"],
+  apparel: ["Socks", "Jerseys", "Shorts", "Tracksuits", "Caps"],
+  grips: ["Overgrip", "Replacement Grip", "Towel Grip"],
+  accessories: [
+    "Strings",
+    "Shuttlecocks",
+    "Socks",
+    "Wristbands & Sweatbands",
+    "Dampeners",
+    "Grommets",
+    "Grip Powder",
+    "Lead / Guard Tape",
+    "Bottles & Towels",
+  ],
+};
+
 const ATTRIBUTE_FIELDS: Record<
   ProductFormValues["category"],
   Array<{ key: string; label: string; placeholder: string }>
@@ -116,6 +135,7 @@ export function ProductEditorForm({ product }: { product?: Product }) {
   );
   const [newImageUrl, setNewImageUrl] = useState("");
   const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [customSubcategory, setCustomSubcategory] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -467,10 +487,52 @@ export function ProductEditorForm({ product }: { product?: Product }) {
                 <label className="block text-xs font-semibold mb-1.5">
                   Subcategory
                 </label>
-                <Input
-                  {...form.register("subcategory")}
-                  placeholder="Pro Frames / Court Shoes"
-                />
+                {(() => {
+                  const options = SUBCATEGORY_OPTIONS[category] ?? [];
+                  const currentVal = watched.subcategory ?? "";
+                  const isCustom =
+                    customSubcategory ||
+                    (currentVal !== "" && !options.includes(currentVal));
+                  const selectVal = isCustom ? "__other__" : currentVal;
+                  return (
+                    <div className="space-y-1.5">
+                      <select
+                        value={selectVal}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          if (next === "__other__") {
+                            setCustomSubcategory(true);
+                            if (options.includes(currentVal)) {
+                              form.setValue("subcategory", "", {
+                                shouldDirty: true,
+                              });
+                            }
+                          } else {
+                            setCustomSubcategory(false);
+                            form.setValue("subcategory", next, {
+                              shouldDirty: true,
+                            });
+                          }
+                        }}
+                        className="h-9 w-full rounded-[10px] border border-[var(--admin-border)] bg-[var(--admin-card)] px-3 text-sm"
+                      >
+                        <option value="">Select subcategory...</option>
+                        {options.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                        <option value="__other__">Other (specify)</option>
+                      </select>
+                      {isCustom && (
+                        <Input
+                          {...form.register("subcategory")}
+                          placeholder="Specify accessory / subcategory..."
+                        />
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
               <div className="md:col-span-3">
                 <label className="block text-xs font-semibold mb-1.5">
