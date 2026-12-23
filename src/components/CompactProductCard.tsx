@@ -180,7 +180,7 @@ export function CompactProductCard({
           {/* Brand + Stock Status */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-black/50 truncate">
-              {product.brand} · {product.series}
+              {[product.brand, product.series].filter(Boolean).join(" · ")}
             </span>
             <span
               className={`text-[10px] font-medium shrink-0 ${

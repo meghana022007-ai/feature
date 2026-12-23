@@ -627,7 +627,7 @@ export function QuickViewDrawer({ product, onClose }: QuickViewDrawerProps) {
                   Quick view
                 </span>
                 <span className="text-[12.5px] font-semibold text-[#111C28] truncate block">
-                  {product.brand} · {product.series}
+                  {[product.brand, product.series].filter(Boolean).join(" · ")}
                 </span>
               </div>
 

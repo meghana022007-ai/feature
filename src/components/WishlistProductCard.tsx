@@ -428,7 +428,7 @@ export function WishlistProductCard({
           {/* Brand · Series + Customer-Friendly Stock */}
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-[11px] font-medium text-[#475569] truncate">
-              {product.brand} · {product.series}
+              {[product.brand, product.series].filter(Boolean).join(" · ")}
             </span>
             <span
               className={`inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${

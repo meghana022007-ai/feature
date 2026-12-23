@@ -866,7 +866,7 @@ export function ProductDetailClient({
           <div className="space-y-2.5 pb-5 border-b border-[#111C28]/10">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12.5px] font-medium text-[#475569]">
-                {product.brand} · {product.series}
+                {[product.brand, product.series].filter(Boolean).join(" · ")}
               </span>
               {(() => {
                 const previewPhys = isDraftPreview
