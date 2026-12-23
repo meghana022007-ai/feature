@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { ensureDbReady } from "@/db/bootstrap";
 import { listPromotions } from "@/lib/server/promotions-service";
 
 export async function GET() {
+  await connection();
   await ensureDbReady();
   const db = getDb();
   const now = new Date();

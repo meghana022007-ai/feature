@@ -353,7 +353,13 @@ export async function listPublishedStorefrontProducts(
             ...(tf ? { devImageTransform: tf } : {}),
           };
         }
-        if (p.images.length > 0) return { images: p.images };
+        if (p.images.length > 0) {
+          const tf = getSafeImageTransform(p.specs);
+          return {
+            images: p.images,
+            ...(tf ? { devImageTransform: tf } : {}),
+          };
+        }
         if (isDraftPreview) {
           const ref = getDevReferenceEntry(p.slug, { previewActive: true });
           if (ref) {
@@ -385,12 +391,13 @@ export async function listPublishedStorefrontProducts(
     };
   });
 
-  const hasNonPublished = mapped.some(
+  const hasImportedCatalogRows = mapped.some(
     (m) =>
       m.badges.includes(PREVIEW_DRAFT_BADGE) ||
-      m.badges.includes(SHOWCASE_VIEW_ONLY_BADGE)
+      m.badges.includes(SHOWCASE_VIEW_ONLY_BADGE) ||
+      /-p\d{4}$/i.test(m.slug)
   );
-  if (!previewActive && !hasNonPublished) return mapped;
+  if (!previewActive && !hasImportedCatalogRows) return mapped;
   return collapseDuplicatePreviewModels(mapped);
 }
 
@@ -590,6 +597,7 @@ function collapseDuplicatePreviewModels(
     const isGroupedCandidate =
       item.badges.includes(PREVIEW_DRAFT_BADGE) ||
       item.badges.includes(SHOWCASE_VIEW_ONLY_BADGE) ||
+      /-p\d{4}$/i.test(item.slug) ||
       (sandboxBuyableGlobal &&
         item.variants.some((v) => typeof v.previewPhysicalStock === "number"));
     if (!isGroupedCandidate) {
@@ -662,6 +670,9 @@ function collapseDuplicatePreviewModels(
     const minPricePaise = Math.min(...members.map((m) => m.pricePaise));
     const firstWithImage = sorted.find((m) => m.images.length > 0);
     const mergedAvail = mergedVariants.reduce((s, v) => s + v.availableOnline, 0);
+    const isNonPurchasableGroup =
+      primary.badges.includes(SHOWCASE_VIEW_ONLY_BADGE) ||
+      (primary.badges.includes(PREVIEW_DRAFT_BADGE) && !sandboxBuyableGlobal);
 
     result[index] = {
       ...primary,
@@ -673,8 +684,8 @@ function collapseDuplicatePreviewModels(
       devImageTransform:
         firstWithImage?.devImageTransform ?? primary.devImageTransform,
       variants: mergedVariants,
-      totalAvailable: sandboxBuyableGlobal ? mergedAvail : 0,
-      inStock: sandboxBuyableGlobal ? mergedAvail > 0 : false,
+      totalAvailable: isNonPurchasableGroup ? 0 : mergedAvail,
+      inStock: isNonPurchasableGroup ? false : mergedAvail > 0,
     };
   }
 
@@ -743,7 +754,8 @@ export async function getPublishedStorefrontProductBySlug(
   ]);
   variants = ownVariants;
 
-  if (isNonPublished) {
+  const isImportedSlug = /-p\d{4}$/i.test(product.slug);
+  if (isNonPublished || isImportedSlug) {
     const canon = resolveCanonicalPreviewModel(product);
     if (canon) {
       displayProductName = canon.displayName;
@@ -760,7 +772,9 @@ export async function getPublishedStorefrontProductBySlug(
               eq(schema.products.status, "draft"),
               eq(schema.products.catalogueVisible, true)
             )
-          : eq(schema.products.status, "draft")
+          : isDraftPreview
+          ? eq(schema.products.status, "draft")
+          : eq(schema.products.status, "published")
       );
     const siblings = candidates.filter((c) => normalizeModelGroupKey(c) === groupKey);
     if (siblings.length > 1) {

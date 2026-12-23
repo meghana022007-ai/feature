@@ -11,6 +11,7 @@ export function CatalogPreviewBanner() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
     let cancelled = false;
     fetch("/api/preview/status", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -25,7 +26,7 @@ export function CatalogPreviewBanner() {
     };
   }, []);
 
-  if (!mode) return null;
+  if (process.env.NODE_ENV === "production" || !mode) return null;
 
   async function handleExit() {
     setBusy(true);
@@ -50,9 +51,9 @@ export function CatalogPreviewBanner() {
     >
       <Eye className="h-3.5 w-3.5 text-[#D4ED91] shrink-0" strokeWidth={2} />
       <span className="font-medium tracking-tight">
-        {mode === "admin" ? "Authenticated Draft Preview" : "Dev Draft Preview"}{" "}
+        Dev Draft Preview{" "}
         <span className="text-white/60">
-          · Physical stock shown · Online availability: 0 · Non-purchasable · Noindex
+          · Physical stock shown · Reference images are dev-only (pending commercial rights) · Non-purchasable · Noindex
         </span>
       </span>
       <Link

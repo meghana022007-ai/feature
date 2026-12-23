@@ -403,7 +403,7 @@ export function CollectionProductCard({
           {/* 2. Brand & Series + Verified Stock Status */}
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-[10.5px] sm:text-[11px] font-medium tracking-[0.01em] text-[#475569] truncate">
-              {product.brand} · {product.series}
+              {[product.brand, product.series].filter(Boolean).join(" · ")}
             </span>
             <span
               className={`inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-medium shrink-0 ${
@@ -434,6 +434,12 @@ export function CollectionProductCard({
                   : previewPhysicalTotal === 2
                   ? "Only 2 left"
                   : `Stock: ${previewPhysicalTotal} units`
+                : isAvailable && product.totalAvailable > 0
+                ? product.totalAvailable === 1
+                  ? "Only 1 left"
+                  : product.totalAvailable === 2
+                  ? "Only 2 left"
+                  : `Stock: ${product.totalAvailable} units`
                 : isAvailable
                 ? "In stock"
                 : "Out of stock"}

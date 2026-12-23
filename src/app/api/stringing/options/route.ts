@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, connection, type NextRequest } from "next/server";
 import { getDb, schema } from "@/db";
 import { ensureDbReady } from "@/db/bootstrap";
 import {
@@ -17,6 +17,7 @@ export type StringingOptionProduct = CatalogStringOption;
  * Reads store settings from DB (never fabricates a fee or universal tension limit).
  */
 export async function GET(request: NextRequest) {
+  await connection();
   const slug = request.nextUrl.searchParams.get("slug")?.trim();
   const size = request.nextUrl.searchParams.get("size")?.trim() || null;
 

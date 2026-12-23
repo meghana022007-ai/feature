@@ -44,6 +44,7 @@ export type BudgetId =
   | "under_3000"
   | "3000_6000"
   | "6000_10000"
+  | "above_10000"
   | "above_15000";
 
 export interface FinderAnswers {
@@ -67,33 +68,33 @@ export interface BudgetBracket {
 
 export const BUDGET_BRACKETS: BudgetBracket[] = [
   {
-    id: "under_10000",
-    label: "Under ₹10,000",
-    hint: "Entry and club frames priced below ₹10,000",
-    max: 9999,
+    id: "under_3000",
+    label: "Under ₹3,000",
+    hint: "Entry and value rackets priced below ₹3,000",
+    max: 2999.99,
     primary: true,
   },
   {
-    id: "10000_15000",
-    label: "₹10,000 – ₹15,000",
-    hint: "Intermediate and all-round performance rackets",
-    min: 10000,
-    max: 15000,
+    id: "3000_6000",
+    label: "₹3,000 – ₹6,000",
+    hint: "Club and improving-player frames for regular play",
+    min: 3000,
+    max: 6000,
     primary: true,
   },
   {
-    id: "15000_17500",
-    label: "₹15,000 – ₹17,500",
-    hint: "Advanced and pro-spec frames for fast play",
-    min: 15001,
-    max: 17500,
+    id: "6000_10000",
+    label: "₹6,000 – ₹10,000",
+    hint: "Intermediate to advanced performance rackets",
+    min: 6000.01,
+    max: 10000,
     primary: true,
   },
   {
-    id: "above_17500",
-    label: "Above ₹17,500",
-    hint: "Tournament flagship frames for peak output",
-    min: 17501,
+    id: "above_10000",
+    label: "Above ₹10,000",
+    hint: "Tour and flagship tournament frames",
+    min: 10000.01,
     primary: true,
   },
   {
@@ -104,33 +105,40 @@ export const BUDGET_BRACKETS: BudgetBracket[] = [
   },
   // Legacy bracket IDs preserved for external compatibility
   {
-    id: "under_3000",
-    label: "Under ₹3,000",
-    hint: "Entry frames under ₹3,000",
-    max: 2999,
+    id: "under_10000",
+    label: "Under ₹10,000",
+    hint: "Entry and club frames priced below ₹10,000",
+    max: 9999.99,
     primary: false,
   },
   {
-    id: "3000_6000",
-    label: "₹3,000 – ₹6,000",
-    hint: "Rackets between ₹3,000 and ₹6,000",
-    min: 3000,
-    max: 6000,
+    id: "10000_15000",
+    label: "₹10,000 – ₹15,000",
+    hint: "Intermediate and all-round performance rackets",
+    min: 10000,
+    max: 15000,
     primary: false,
   },
   {
-    id: "6000_10000",
-    label: "₹6,000 – ₹10,000",
-    hint: "Rackets between ₹6,000 and ₹10,000",
-    min: 6000,
-    max: 10000,
+    id: "15000_17500",
+    label: "₹15,000 – ₹17,500",
+    hint: "Advanced and pro-spec frames for fast play",
+    min: 15000.01,
+    max: 17500,
+    primary: false,
+  },
+  {
+    id: "above_17500",
+    label: "Above ₹17,500",
+    hint: "Tournament flagship frames for peak output",
+    min: 17500.01,
     primary: false,
   },
   {
     id: "above_15000",
     label: "Above ₹15,000",
-    hint: "Tour frames from ₹15,001",
-    min: 15001,
+    hint: "Tour frames above ₹15,000",
+    min: 15000.01,
     primary: false,
   },
 ];
@@ -382,9 +390,9 @@ export function resolveEffectiveProductPriceInr(
     .filter((v) => v.inStock && v.availableOnline > 0 && v.pricePaise > 0)
     .map((v) => v.pricePaise);
   if (inStockPrices.length > 0) {
-    return Math.round(Math.min(...inStockPrices) / 100);
+    return Math.min(...inStockPrices) / 100;
   }
-  return Math.round(product.pricePaise / 100);
+  return product.pricePaise / 100;
 }
 
 export function scoreRacketForAnswers(
@@ -479,24 +487,24 @@ export function scoreRacketForAnswers(
   if (answers.style && (prodPlayStyle || prodBalance || prodFlex)) {
     possible += 25;
     if (answers.style === "Attacking") {
-      if (prodPlayStyle === "attacking" || prodBalance === "Head Heavy") {
+      if (prodPlayStyle.includes("attack") || prodPlayStyle.includes("power") || prodBalance === "Head Heavy") {
         earned += 25;
         reasons.push(
           `${product.specs.balance || "Attacking"} frame adds momentum for steeper smashes.`
         );
-      } else if (prodBalance === "Even Balance" || prodPlayStyle === "balanced") {
+      } else if (prodBalance === "Even Balance" || prodPlayStyle.includes("balanced")) {
         earned += 14;
         reasons.push("All-round frame retains solid rear-court punch.");
       } else {
         earned += 6;
       }
     } else if (answers.style === "Defensive") {
-      if (prodPlayStyle === "speed" || prodBalance === "Head Light") {
+      if (prodPlayStyle.includes("speed") || prodPlayStyle.includes("defen") || prodBalance === "Head Light") {
         earned += 25;
         reasons.push(
           `${product.specs.balance || "Head-light"} agility supports quick defensive blocks and counter-drives.`
         );
-      } else if (prodBalance === "Even Balance" || prodPlayStyle === "balanced") {
+      } else if (prodBalance === "Even Balance" || prodPlayStyle.includes("balanced")) {
         earned += 15;
         reasons.push("Balanced head weight keeps defensive swing recovery brisk.");
       } else {
@@ -505,7 +513,8 @@ export function scoreRacketForAnswers(
     } else if (answers.style === "Control-oriented") {
       if (
         prodBalance === "Even Balance" ||
-        prodPlayStyle === "balanced" ||
+        prodPlayStyle.includes("balanced") ||
+        prodPlayStyle.includes("control") ||
         prodFlex === "Stiff"
       ) {
         earned += prodBalance === "Even Balance" ? 25 : 18;

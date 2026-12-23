@@ -6,7 +6,6 @@ import { TransitionLink } from "@/components/TransitionLink";
 import { CollectionClient } from "@/components/CollectionClient";
 import { PRODUCTS, getProductsByCategory, type Product } from "@/data/products";
 import { SITE_URL } from "@/lib/seo";
-import { isCatalogPreviewEnabled } from "@/lib/server/catalog-preview";
 import { listCatalogBrands } from "@/lib/server/catalog-taxonomy-service";
 import { listPublishedStorefrontProducts } from "@/lib/server/storefront-products";
 
@@ -208,7 +207,7 @@ export async function generateMetadata({
   const resolved = await resolveBrandMeta(slug).catch(() => null);
   const brandName = resolved?.name ?? slug;
 
-  const base: Metadata = {
+  return {
     title: `${brandName} Badminton Equipment | FEATHERS`,
     description: `Shop ${brandName} badminton rackets, shoes, bags and accessories at FEATHERS.`,
     metadataBase: new URL(SITE_URL),
@@ -218,13 +217,6 @@ export async function generateMetadata({
       type: "website",
     },
   };
-  if (process.env.GITHUB_PAGES !== "true") {
-    await connection();
-    if (await isCatalogPreviewEnabled()) {
-      return { ...base, robots: { index: false, follow: false } };
-    }
-  }
-  return base;
 }
 
 async function BrandContent({ params }: BrandPageProps) {

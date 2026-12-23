@@ -395,7 +395,7 @@ export function ComparisonMatrix({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <span className="text-[10.5px] font-medium text-[#475569] block truncate">
-                          {product.brand} · {product.series}
+                          {[product.brand, product.series].filter(Boolean).join(" · ")}
                         </span>
                         <TransitionLink
                           href={`/products/${product.slug}`}

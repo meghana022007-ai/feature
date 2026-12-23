@@ -56,6 +56,7 @@ interface EntryProductView {
   name: string;
   price: number;
   front: string;
+  devImageTransform?: FilterableProduct["devImageTransform"];
   specs: {
     weight: string;
     balance: string;
@@ -76,16 +77,26 @@ export function RacketFinderEntry() {
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!active || !Array.isArray(json?.products)) return;
-        const withImg = (json.products as FilterableProduct[]).filter(
+        const racquets = (json.products as FilterableProduct[]).filter(
           (p) => p.category === "racquets" && Boolean(p.images[0])
         );
-        const pool = withImg.length >= 3 ? withImg : (json.products as FilterableProduct[]);
-        const mapped = pool.slice(0, 3).map((p) => ({
+        // Prefer transparent RGBA PNG cutouts so rackets blend seamlessly with zero white square box
+        const pngOnly = racquets.filter((p) => /\.png(\?|$)/i.test(p.images[0] || ""));
+        // Prefer Hundred diagonal PNGs first (same native angle & transparent alpha), then any PNG
+        const hundredPngs = pngOnly.filter((p) => p.brand.toLowerCase() === "hundred");
+        const ordered =
+          hundredPngs.length >= 3
+            ? hundredPngs
+            : pngOnly.length >= 3
+            ? pngOnly
+            : [...pngOnly, ...racquets.filter((p) => !pngOnly.includes(p))];
+        const mapped = ordered.slice(0, 3).map((p) => ({
           slug: p.slug,
           brand: p.brand,
           name: p.name,
           price: p.pricePaise / 100,
           front: p.images[0] ?? "",
+          devImageTransform: p.devImageTransform,
           specs: {
             weight: p.specs.weight || "",
             balance: p.specs.balance || "",
@@ -315,11 +326,20 @@ export function RacketFinderEntry() {
                         sizes="(max-width: 640px) 160px, 240px"
                         quality={82}
                         loading="lazy"
-                        className="max-h-full max-w-full w-auto h-auto object-contain"
+                        className="max-h-full max-w-full w-auto h-auto object-contain mix-blend-multiply"
                         style={{
-                          filter: isActive
-                            ? "drop-shadow(8px 22px 26px rgba(17, 28, 40, 0.22))"
-                            : "drop-shadow(4px 12px 14px rgba(17, 28, 40, 0.10))",
+                          transform: product.devImageTransform
+                            ? `${
+                                product.devImageTransform.rotateDeg
+                                  ? `rotate(${product.devImageTransform.rotateDeg}deg) `
+                                  : ""
+                              }scale(${product.devImageTransform.scale ?? 1})`
+                            : undefined,
+                          filter: /\.png(\?|$)/i.test(product.front)
+                            ? isActive
+                              ? "drop-shadow(8px 22px 26px rgba(17, 28, 40, 0.22))"
+                              : "drop-shadow(4px 12px 14px rgba(17, 28, 40, 0.10))"
+                            : undefined,
                         }}
                       />
                     </div>
@@ -333,8 +353,13 @@ export function RacketFinderEntry() {
               <div className="relative z-30 mt-3 rounded-2xl bg-white/95 backdrop-blur-md border border-[var(--brand-border-light)] px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-4 shadow-[0_12px_32px_rgba(17,28,40,0.08)]">
                 <div className="min-w-0 space-y-0.5">
                   <span className="text-[11px] font-medium text-[var(--brand-ink-muted)] block truncate">
-                    {activeEntry.criterion.title} · {activeEntry.product.brand}{" "}
-                    · {activeEntry.product.specs.balance}
+                    {[
+                      activeEntry.criterion.title,
+                      activeEntry.product.brand,
+                      activeEntry.product.specs.balance,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                   <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                     <p

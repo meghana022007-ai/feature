@@ -476,8 +476,17 @@ export function computeFacets(
   }
 
   for (const p of targetPool) {
-    brands[p.brand] = (brands[p.brand] ?? 0) + 1;
-    series[p.series] = (series[p.series] ?? 0) + 1;
+    const rawBrand = p.brand.trim();
+    const normBrand =
+      rawBrand.toLowerCase() === "lining" || rawBrand.toLowerCase() === "li-ning"
+        ? "Li-Ning"
+        : rawBrand;
+    if (normBrand && normBrand.toLowerCase() !== "brand pending") {
+      brands[normBrand] = (brands[normBrand] ?? 0) + 1;
+    }
+    if (p.series && p.series.trim()) {
+      series[p.series] = (series[p.series] ?? 0) + 1;
+    }
     if (p.specs.level) {
       levels[p.specs.level] = (levels[p.specs.level] ?? 0) + 1;
     }
@@ -599,7 +608,9 @@ export function filterAndSortProducts(
     ) {
       return false;
     }
-    if (!matchesAnyCaseInsensitive(p.brand, state.brands)) return false;
+    const normBrandForFilter =
+      p.brand.trim().toLowerCase() === "lining" ? "Li-Ning" : p.brand;
+    if (!matchesAnyCaseInsensitive(normBrandForFilter, state.brands)) return false;
     if (!matchesAnyCaseInsensitive(p.series, state.series)) return false;
     if (!matchesAnyCaseInsensitive(p.specs.level, state.levels)) return false;
 

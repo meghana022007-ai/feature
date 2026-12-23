@@ -39,6 +39,7 @@ import {
   FilterableProduct,
   createEmptyFilterState,
   filterAndSortProducts,
+  mapFilterableToQuickViewProduct,
   mapStaticProductToFilterable,
   serializeCollectionFilterParams,
 } from "@/lib/collectionFilter";
@@ -135,6 +136,16 @@ function getOptionIcon(
   if (value === "Defensive") return Shield;
   if (value === "Control-oriented") return Target;
   return Compass;
+}
+
+function buildTransformStyle(
+  tf: FilterableProduct["devImageTransform"]
+): React.CSSProperties | undefined {
+  if (!tf) return undefined;
+  return {
+    transform: `${tf.rotateDeg ? `rotate(${tf.rotateDeg}deg) ` : ""}scale(${tf.scale ?? 1})`,
+    ...(tf.whiteLift ? { filter: "brightness(1.06) contrast(1.05)" } : {}),
+  };
 }
 
 function resolveRecommendationImage(
@@ -335,14 +346,34 @@ export function RacketFinderClient() {
   }, [answers.balance, answers.flex, answers.weight, racquetsPool, result.budgetBracket]);
 
   const landingShowcase = useMemo(() => {
-    const slugs = [
-      "astrox-100-zz-kurenai",
-      "arcsaber-11-pro-emerald",
-      "nanoflare-1000-z-volt",
-    ];
-    return slugs
-      .map((s) => racquetsPool.find((p) => p.slug === s))
-      .filter((p): p is FilterableProduct => Boolean(p));
+    const preferredBrands = ["Yonex", "Li-Ning", "Victor"];
+    const picked: FilterableProduct[] = [];
+    const seen = new Set<string>();
+    for (const brand of preferredBrands) {
+      const candidate = racquetsPool
+        .filter(
+          (p) =>
+            p.brand.toLowerCase() === brand.toLowerCase() &&
+            p.inStock &&
+            p.images.length > 0 &&
+            !seen.has(p.slug)
+        )
+        .sort((a, b) => b.pricePaise - a.pricePaise)[0];
+      if (candidate) {
+        picked.push(candidate);
+        seen.add(candidate.slug);
+      }
+    }
+    if (picked.length < 3) {
+      for (const p of racquetsPool) {
+        if (picked.length >= 3) break;
+        if (p.inStock && p.images.length > 0 && !seen.has(p.slug)) {
+          picked.push(p);
+          seen.add(p.slug);
+        }
+      }
+    }
+    return picked;
   }, [racquetsPool]);
 
   const handleStartFinder = () => {
@@ -416,9 +447,7 @@ export function RacketFinderClient() {
     if (chosenVariant && !chosenVariant.inStock) return;
 
     const staticProd = getProductBySlug(product.slug);
-    const priceInr = Math.round(
-      (chosenVariant?.pricePaise ?? product.pricePaise) / 100
-    );
+    const priceInr = (chosenVariant?.pricePaise ?? product.pricePaise) / 100;
 
     addToBag({
       slug: product.slug,
@@ -536,13 +565,14 @@ export function RacketFinderClient() {
                           fill
                           sizes="(max-width: 1024px) 28vw, 190px"
                           priority
+                          style={buildTransformStyle(racket.devImageTransform)}
                           className="object-contain object-center transition-transform duration-300 group-hover:scale-[1.05]"
                         />
                       )}
                     </div>
                     <div className="min-w-0 space-y-0.5">
                       <p className="text-[11px] font-medium text-[#475569] truncate">
-                        {racket.specs.balance} · {racket.specs.flex}
+                        {[racket.specs.balance, racket.specs.flex].filter(Boolean).join(" · ") || racket.brand}
                       </p>
                       <p className="text-[13px] font-semibold text-[#111C28] truncate">
                         {racket.name}
@@ -1331,6 +1361,7 @@ export function RacketFinderClient() {
                                   fill
                                   sizes="(max-width: 1024px) 86vw, 420px"
                                   priority
+                                  style={buildTransformStyle(p.devImageTransform)}
                                   className="object-contain object-center"
                                 />
                               ) : staticProd ? (
@@ -1341,16 +1372,18 @@ export function RacketFinderClient() {
                               ) : null}
                             </TransitionLink>
 
-                            {staticProd && (
-                              <button
-                                type="button"
-                                onClick={() => setQuickViewProduct(staticProd)}
-                                className="absolute bottom-3.5 right-3.5 z-10 h-8 px-3 rounded-full border border-[#111C28]/15 bg-white hover:border-[#111C28] text-[11.5px] font-semibold text-[#111C28] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                              >
-                                <Eye size={13} />
-                                <span>Quick view</span>
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setQuickViewProduct(
+                                  staticProd ?? mapFilterableToQuickViewProduct(p)
+                                )
+                              }
+                              className="absolute bottom-3.5 right-3.5 z-10 h-8 px-3 rounded-full border border-[#111C28]/15 bg-white hover:border-[#111C28] text-[11.5px] font-semibold text-[#111C28] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                            >
+                              <Eye size={13} />
+                              <span>Quick view</span>
+                            </button>
                           </div>
 
                           {/* Right Spec & Rationale Panel */}
@@ -1678,6 +1711,7 @@ export function RacketFinderClient() {
                                           alt={`${p.brand} ${p.name}`}
                                           fill
                                           sizes="(max-width: 768px) 84vw, 340px"
+                                          style={buildTransformStyle(p.devImageTransform)}
                                           className="object-contain object-center"
                                         />
                                       ) : staticProd ? (
@@ -1688,18 +1722,18 @@ export function RacketFinderClient() {
                                       ) : null}
                                     </TransitionLink>
 
-                                    {staticProd && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          setQuickViewProduct(staticProd)
-                                        }
-                                        className="absolute bottom-3 right-3 z-10 h-7 px-2.5 rounded-full border border-[#111C28]/15 bg-white hover:border-[#111C28] text-[11px] font-semibold text-[#111C28] inline-flex items-center gap-1 cursor-pointer"
-                                      >
-                                        <Eye size={12} />
-                                        <span>Quick view</span>
-                                      </button>
-                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setQuickViewProduct(
+                                          staticProd ?? mapFilterableToQuickViewProduct(p)
+                                        )
+                                      }
+                                      className="absolute bottom-3 right-3 z-10 h-7 px-2.5 rounded-full border border-[#111C28]/15 bg-white hover:border-[#111C28] text-[11px] font-semibold text-[#111C28] inline-flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <Eye size={12} />
+                                      <span>Quick view</span>
+                                    </button>
                                   </div>
 
                                   <div className="p-5 space-y-3.5">
