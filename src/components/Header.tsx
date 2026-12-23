@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -24,11 +25,25 @@ import {
   type MegaMenuKey,
 } from "@/config/site";
 import { formatINR, getProductBySlug, type Product } from "@/data/products";
+import type { FilterableProduct } from "@/lib/collectionFilter";
 import { useMotionContext } from "@/providers/MotionProvider";
 import { TransitionLink } from "@/components/TransitionLink";
 import { AccessoryArtwork } from "@/components/AccessoryArtwork";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import { Magnet } from "@/components/reactbits/Magnet";
+
+interface MegaFeaturedView {
+  slug: string;
+  brand: string;
+  series: string;
+  name: string;
+  price: number;
+  image: string;
+  totalAvailable: number;
+  inStock: boolean;
+  devImageTransform?: FilterableProduct["devImageTransform"];
+  fallbackProduct?: Product;
+}
 
 type MegaKey = MegaMenuKey | null;
 
@@ -83,6 +98,9 @@ export function Header() {
   const [activeSearchVariant, setActiveSearchVariant] = useState<
     "desktop" | "mobile" | null
   >(null);
+  const [liveFeaturedByMega, setLiveFeaturedByMega] = useState<
+    Partial<Record<MegaMenuKey, MegaFeaturedView>>
+  >({});
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const megaPanelRef = useRef<HTMLDivElement>(null);
@@ -355,17 +373,105 @@ export function Header() {
   ]);
 
   const isStaticExport = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
+
+  // Populate mega-menu featured product cards with real live inventory photos
+  useEffect(() => {
+    if (isStaticExport) return;
+    let active = true;
+    fetch("/api/products", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !Array.isArray(json?.products)) return;
+        const products = json.products as FilterableProduct[];
+        const pickBest = (cat: MegaMenuKey): MegaFeaturedView | undefined => {
+          const pool = products.filter(
+            (p) => p.category === cat && p.images && Boolean(p.images[0])
+          );
+          if (pool.length === 0) return undefined;
+          const inStock = pool.filter((p) => p.inStock && p.totalAvailable > 0);
+          const src = inStock.length > 0 ? inStock : pool;
+          // Prefer transparent PNG cutouts (Hundred first for consistent diagonal/side angle)
+          const pngs = src.filter((p) => /\.png(\?|$)/i.test(p.images[0] || ""));
+          const hundredPngs = pngs.filter((p) => p.brand.toLowerCase() === "hundred");
+          const ordered =
+            hundredPngs.length > 0 ? hundredPngs : pngs.length > 0 ? pngs : src;
+          // Prefer horizontal bag over upright Cosmogear on the bags tab
+          const best =
+            cat === "bags"
+              ? ordered.find((p) => /meridian/i.test(p.name)) ?? ordered[0]
+              : [...ordered].sort((a, b) => b.pricePaise - a.pricePaise)[0];
+          if (!best) return undefined;
+          return {
+            slug: best.slug,
+            brand: best.brand,
+            series: best.series || "",
+            name: best.name,
+            price: best.pricePaise / 100,
+            image: best.images[0],
+            totalAvailable: best.totalAvailable,
+            inStock: best.inStock,
+            devImageTransform: best.devImageTransform,
+          };
+        };
+        const nextMap: Partial<Record<MegaMenuKey, MegaFeaturedView>> = {
+          racquets: pickBest("racquets"),
+          shoes: pickBest("shoes"),
+          bags: pickBest("bags"),
+          accessories: pickBest("accessories"),
+        };
+        setLiveFeaturedByMega(nextMap);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isStaticExport]);
+
   const activeConfig = !isCompact && activeMega ? MEGA_MENUS[activeMega] : null;
-  const featuredProduct =
-    isStaticExport && activeConfig
-      ? getProductBySlug(activeConfig.featuredProductSlug)
-      : undefined;
+  const featuredProduct: MegaFeaturedView | undefined = activeConfig
+    ? isStaticExport
+      ? (() => {
+          const p = getProductBySlug(activeConfig.featuredProductSlug);
+          return p
+            ? {
+                slug: p.slug,
+                brand: p.brand,
+                series: p.series,
+                name: p.name,
+                price: p.price,
+                image: p.front,
+                totalAvailable: 1,
+                inStock: p.inStock,
+                fallbackProduct: p,
+              }
+            : undefined;
+        })()
+      : activeMega
+      ? liveFeaturedByMega[activeMega]
+      : undefined
+    : undefined;
   const compactConfig =
     isCompact && compactMenuOpen ? MEGA_MENUS[compactActiveTab] : null;
-  const compactFeaturedProduct =
-    isStaticExport && compactConfig
-      ? getProductBySlug(compactConfig.featuredProductSlug)
-      : undefined;
+  const compactFeaturedProduct: MegaFeaturedView | undefined = compactConfig
+    ? isStaticExport
+      ? (() => {
+          const p = getProductBySlug(compactConfig.featuredProductSlug);
+          return p
+            ? {
+                slug: p.slug,
+                brand: p.brand,
+                series: p.series,
+                name: p.name,
+                price: p.price,
+                image: p.front,
+                totalAvailable: 1,
+                inStock: p.inStock,
+                fallbackProduct: p,
+              }
+            : undefined;
+        })()
+      : liveFeaturedByMega[compactActiveTab]
+    : undefined;
 
   const showMobileSearchRow =
     !isCompact || mobileStickySearchOpen || activeSearchVariant === "mobile";
@@ -376,7 +482,7 @@ export function Header() {
 
   const renderMegaMenuBody = (
     config: MegaMenuConfig,
-    featured: Product | undefined
+    featured: MegaFeaturedView | undefined
   ) => (
     <div className="px-5 sm:px-7 lg:px-9 py-5 lg:py-6 grid grid-cols-12 gap-5 lg:gap-7 items-stretch">
       <div className="col-span-12 lg:col-span-9 flex flex-col justify-between gap-4">
@@ -476,24 +582,55 @@ export function Header() {
           >
             <div className="flex items-center justify-between gap-2">
               <span
-                className={`text-[10.5px] font-semibold uppercase tracking-[0.08em] ${
+                className={`text-[10.5px] font-semibold uppercase tracking-[0.08em] truncate ${
                   isDark
                     ? "text-[var(--brand-dark-text-subtle)]"
                     : "text-[var(--brand-ink-muted)]"
                 }`}
               >
-                {featured.series}
+                {featured.inStock && featured.totalAvailable > 0
+                  ? featured.totalAvailable === 1
+                    ? "Only 1 left"
+                    : `${featured.totalAvailable} in stock`
+                  : featured.series || featured.brand}
               </span>
-              <span className="text-[12px] font-semibold tabular-nums">
+              <span className="text-[12px] font-semibold tabular-nums shrink-0">
                 {formatINR(featured.price)}
               </span>
             </div>
 
-            <div className="relative w-full h-[112px] my-2.5 flex items-center justify-center overflow-hidden">
-              <AccessoryArtwork
-                product={featured}
-                className="max-h-full max-w-full w-auto h-auto transition-transform duration-300 group-hover:scale-105"
-              />
+            <div className="relative w-full h-[132px] my-2.5 flex items-center justify-center overflow-hidden rounded-xl">
+              {featured.image ? (
+                <Image
+                  src={featured.image}
+                  unoptimized={/^https?:\/\//i.test(featured.image)}
+                  alt={`${featured.brand} ${featured.name}`}
+                  fill
+                  sizes="240px"
+                  className={`object-contain object-center transition-transform duration-300 group-hover:scale-105 ${
+                    !isDark ? "mix-blend-multiply" : ""
+                  }`}
+                  style={
+                    featured.devImageTransform
+                      ? {
+                          transform: `${
+                            featured.devImageTransform.rotateDeg
+                              ? `rotate(${featured.devImageTransform.rotateDeg}deg) `
+                              : ""
+                          }scale(${featured.devImageTransform.scale ?? 1})`,
+                          ...(featured.devImageTransform.whiteLift
+                            ? { filter: "brightness(1.06) contrast(1.05)" }
+                            : {}),
+                        }
+                      : undefined
+                  }
+                />
+              ) : featured.fallbackProduct ? (
+                <AccessoryArtwork
+                  product={featured.fallbackProduct}
+                  className="max-h-full max-w-full w-auto h-auto transition-transform duration-300 group-hover:scale-105"
+                />
+              ) : null}
             </div>
 
             <div className="flex items-end justify-between gap-2">
@@ -505,7 +642,7 @@ export function Header() {
                       : "text-[var(--brand-ink-muted)]"
                   }`}
                 >
-                  {featured.brand}
+                  {[featured.brand, featured.series].filter(Boolean).join(" · ")}
                 </p>
                 <p
                   className="font-semibold text-[14.5px] leading-snug tracking-[-0.015em] truncate"
